@@ -5,8 +5,11 @@ import type {
 	INodeListSearchResult,
 } from 'n8n-workflow';
 
+import { NodeOperationError } from 'n8n-workflow';
+
 import { COMPANIES_V2_BASE, COMPANY_PAGE_SIZE } from '../shared/constants';
-import { apiRequestBody } from '../transport/request';
+import { buildApiError, MISSING_COMPANY_READ, readApiProblem } from '../transport/errors';
+import { apiRequest, type NfeResponse } from '../transport/request';
 
 /** Pages read per search when the user types a filter (the API has no name search). */
 const MAX_SEARCH_PAGES = 10;
@@ -48,7 +51,10 @@ function toItem(company: IDataObject): INodeListSearchItems {
 	};
 }
 
-/** Companies of the account (Contribuintes v2, cursor pagination). */
+/**
+ * Companies of the account (Contribuintes v2, cursor pagination). A v2 key without the
+ * permission to read companies gets a message that points to the By ID mode.
+ */
 export async function getCompanies(
 	this: ILoadOptionsFunctions,
 	filter?: string,
@@ -62,11 +68,13 @@ export async function getCompanies(
 	for (let page = 0; page < maxPages && hasMore; page++) {
 		const qs: IDataObject = { limit: COMPANY_PAGE_SIZE };
 		if (cursor) qs.startingAfter = cursor;
-		const body = await apiRequestBody<IDataObject>(this, {
-			method: 'GET',
-			url: `${COMPANIES_V2_BASE}/companies`,
-			qs,
-		});
+		const response = await apiRequest(
+			this,
+			{ method: 'GET', url: `${COMPANIES_V2_BASE}/companies`, qs },
+			{ allowStatus: [403] },
+		);
+		if (response.statusCode === 403) throw forbiddenList(this, response);
+		const body = response.body as IDataObject;
 		const companies = (body.companies as IDataObject[] | undefined) ?? [];
 		hasMore = body.hasMore === true && companies.length > 0;
 		if (companies.length > 0) cursor = String(companies[companies.length - 1].id);
@@ -77,4 +85,23 @@ export async function getCompanies(
 	}
 
 	return { results, paginationToken: hasMore ? cursor : undefined };
+}
+
+function forbiddenList(ctx: ILoadOptionsFunctions, response: NfeResponse) {
+	const node = ctx.getNode();
+	if (readApiProblem(response.body).missingPermission === MISSING_COMPANY_READ) {
+		return new NodeOperationError(
+			node,
+			'This API key cannot list companies. Choose the By ID mode and type the company ID, or create a new key with the permission "Consultar emitente" (taxpayer:read).',
+			{
+				description:
+					'The permissions of an existing key cannot be changed: create a new API key in app.nfe.io and paste it in the NFE.io credential.',
+			},
+		);
+	}
+	return buildApiError(
+		node,
+		{ statusCode: 403, body: response.body, headers: response.headers },
+		`${COMPANIES_V2_BASE}/companies`,
+	);
 }

@@ -109,3 +109,27 @@ export const ERROR_BODIES = {
 	messageOnly: { errors: [{ message: "postalCode with value '00000000' is not valid" }] },
 	empty: '',
 };
+
+/** 403 and 404 answers of a v2 API key (problem+json), with the fields this package reads. */
+export const KEY_PROBLEMS = {
+	noCompanyRead: {
+		type: 'https://tools.ietf.org/html/rfc9110#section-15.5.4',
+		title: 'Forbidden',
+		status: 403,
+		reason: 'token.permission_not_granted',
+		missingPermission: { key: 'taxpayer:read' },
+	},
+	noWebhookRead: {
+		title: 'Forbidden',
+		status: 403,
+		reason: 'token.permission_not_granted',
+		missingPermission: { key: 'webhook:read' },
+	},
+	outOfScope: { title: 'Forbidden', status: 403, reason: 'token.resource_out_of_scope' },
+	subscriptionUnresolved: {
+		title: 'Not Found',
+		status: 404,
+		reason: 'token.subscription_unresolved',
+	},
+	otherForbidden: { title: 'Forbidden', status: 403 },
+};
