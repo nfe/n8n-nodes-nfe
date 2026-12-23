@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+Support for the NFE.io API key v2 (`brs_`). Credentials with v1 keys do not change.
+
+### Added
+
+- The credential test gives a message for each refusal: 401 (key not accepted), 403 (a valid v2 key without **Consultar emitente** (`taxpayer:read`), which says to save the credential and use the **By ID** mode) and 404 (a key for all subscriptions, `brg_`). n8n still shows the 403 as a failed test, because a declarative test cannot accept a status outside 2xx.
+- Clear messages when the key lacks a permission, in the company list (it points to the **By ID** mode), in the **Company** resource and in the other operations, and when a `brg_` key is used.
+- The README explains how to create a v2 key and which permissions each operation needs.
+
+### Changed
+
+- The lookups use the **API Key** when the **Data API Key** is empty, for a v2 key (`brs_`) with the lookup permissions. A v1 key with an empty Data API Key still stops before any request, as before, now with a message that mentions the v2 option.
+- The descriptions of **API Key** and **Data API Key** present the v2 key first and the v1 keys as legacy.
+
 ## [0.2.1] - 2026-11-06
 
 Maintenance release. The published package and the behavior of the nodes do not change.

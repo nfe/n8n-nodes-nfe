@@ -54,10 +54,34 @@ Create a credential of type **NFE.io API**. It has two fields:
 
 | Field | Required | Used for |
 |---|---|---|
-| **API Key** | Yes | Service invoices, companies and webhooks (the "Nota Fiscal" key of your account) |
-| **Data API Key** | Only for the billable lookups | CNPJ, state registration and postal code lookups (the "Dados" key of your account) |
+| **API Key** | Yes | Every operation: service invoices, companies, webhooks and, with a v2 key, the lookups |
+| **Data API Key** | No. Only for a legacy v1 account | CNPJ, state registration and postal code lookups (the "Dados" key of a v1 account). Leave it empty with a v2 key: the node then uses the API Key. |
 
-Both keys are in the NFE.io account app: open your subscription and the **Chaves de acesso** tab ([how to find them](https://nfe.io/docs/documentacao/nossa-plataforma/chaves-de-autenticacao/)). The node sends the right key to each NFE.io service, so one credential covers every operation. The credential test lists one company of the account with the API Key.
+### API key v2 (recommended)
+
+Accounts created from 16/12/2026 have only v2 keys. Create the key in [app.nfe.io](https://app.nfe.io) ([how to create an API key](https://nfe.io/docs/documentacao/nossa-plataforma/chaves-de-api/criar-chave-de-api/)):
+
+1. Choose **Assinaturas específicas** and select **one subscription**. The key starts with `brs_`.
+2. Select the permissions of the operations you use (the names below are the ones on the key screen). The permissions of a key that already exists cannot be changed: to add one, create a new key and update the credential.
+
+| To use | Permissions |
+|---|---|
+| Service Invoice operations | **NFS-e emitida**: **Consultar** and **Emitir**, plus **Cancelar** if you cancel invoices |
+| Company list and the Company resource | **Consultar emitente** (`taxpayer:read`, group **Emitentes**) |
+| NFE.io Trigger | **Webhooks**: **Consultar** and **Gerenciar** |
+| Lookups (CNPJ, state registration, postal code) | **Consulta de CNPJ** and **Consulta de CEP** |
+
+The permission to read digital certificates is never available to a v2 key, and this package does not use it.
+
+A key for **all subscriptions** (`brg_`, "Conta inteira" or several subscriptions) **does not work with the invoice, company and webhook operations of this package**: NFE.io refuses it on those routes. The credential test and the nodes say so when you use one. Create a `brs_` key instead.
+
+**Without Consultar emitente** the credential test shows a red message that explains the missing permission: n8n marks every 403 as a failed test. The key is valid. Select **Save** anyway. Service invoices and the trigger work. In every **Company** field, use the **By ID** mode and type the company ID. The company list and the **Company** resource need the permission.
+
+### API keys v1 (legacy)
+
+Accounts with v1 keys keep working without changes. Both keys are in the NFE.io account app: open your subscription and the **Chaves de acesso** tab ([how to find them](https://nfe.io/docs/documentacao/nossa-plataforma/chaves-de-autenticacao/)). Put the "Nota Fiscal" key in **API Key** and the "Dados" key in **Data API Key**. The node sends the right key to each NFE.io service, so one credential covers every operation.
+
+The credential test lists one company of the account with the API Key.
 
 The free IBGE city code lookup needs no key.
 
@@ -137,7 +161,7 @@ Every invoice is sent with an **External ID**, your unique ID for it, such as th
 
 ### Lookups
 
-CNPJ, state registration and postal code lookups are **billable per call** and need the **Data API Key**. The node validates the input (CNPJ check digits, 8-digit CEP, state) before calling, and makes **one call per run**: it does not retry them automatically, because a lookup that timed out on our side may already be billed. **Get City Code by Postal Code** is free and uses the open NFE.io endpoint.
+CNPJ, state registration and postal code lookups are **billable per call** and need the **Data API Key** (v1 account) or a v2 **API Key** with the lookup permissions. The node validates the input (CNPJ check digits, 8-digit CEP, state) before calling, and makes **one call per run**: it does not retry them automatically, because a lookup that timed out on our side may already be billed. **Get City Code by Postal Code** is free and uses the open NFE.io endpoint.
 
 ### Use as an AI agent tool
 
@@ -214,7 +238,7 @@ Version 0.2.0 is a new node. **Workflows built with 0.1 do not run on 0.2**: rep
 | Get Many | One item with the first page | One item per invoice, every page with Return All |
 | Download PDF and XML | Text in the JSON (the PDF was corrupted) | Binary files |
 | Output | Raw | Simplified, Raw or Selected Fields |
-| Credential | API Key | Same credential type (`nfeApi`); existing credentials keep working. Add the Data API Key for the lookups. |
+| Credential | API Key | Same credential type (`nfeApi`); existing credentials keep working. Add the Data API Key for the lookups, or use a v2 API Key. |
 | New | | Company resource, Lookup resource, Download Cancellation XML, NFE.io Trigger |
 
 To keep a 0.1 workflow running while you migrate, stay on version 0.1.0 of the package.
