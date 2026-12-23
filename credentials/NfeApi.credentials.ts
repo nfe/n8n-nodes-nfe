@@ -55,13 +55,14 @@ export class NfeApi implements ICredentialType {
 		const useDataKey = DATA_API_HOSTS.includes(requestHost(requestOptions));
 		// The Data API Key is only needed with a v1 account. When it is empty, the API Key
 		// is sent instead: a v2 key can carry the lookup permissions.
-		const dataKey = typeof credentials.dataApiKey === 'string' ? credentials.dataApiKey.trim() : '';
-		const key = useDataKey && dataKey !== '' ? dataKey : credentials.apiKey;
+		// Both are trimmed: a key pasted with a space or a line break is refused by the API.
+		const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+		const key = (useDataKey && text(credentials.dataApiKey)) || text(credentials.apiKey);
 		return {
 			...requestOptions,
 			headers: {
 				...requestOptions.headers,
-				Authorization: typeof key === 'string' ? key : '',
+				Authorization: key,
 			},
 		};
 	}
@@ -89,7 +90,7 @@ export class NfeApi implements ICredentialType {
 				properties: {
 					value: 403,
 					message:
-						'The key was refused for listing companies. If it is a valid v2 key, it lacks the permission "Consultar emitente" (taxpayer:read): the company list will not load, but invoices and the trigger work. Save the credential and choose the company with the By ID mode, or create a new key with that permission. A key for all subscriptions (prefix brg_) does not work with this node.',
+						'The key was refused for listing companies. If it is a valid v2 key, it lacks the permission "Consultar emitente" (taxpayer:read): the company list will not load, but invoices and the trigger work. Save the credential and choose the company with the By ID mode, or create a new key with that permission.',
 				},
 			},
 			{
@@ -97,7 +98,7 @@ export class NfeApi implements ICredentialType {
 				properties: {
 					value: 404,
 					message:
-						'This key covers more than one subscription (prefix brg_) and does not work with this node. Create a key with "Assinaturas específicas" and one subscription only (prefix brs_).',
+						'This key probably covers more than one subscription (prefix brg_), which does not work with this node. Create a key with "Assinaturas específicas" and one subscription only (prefix brs_).',
 				},
 			},
 		],

@@ -18,6 +18,7 @@ Support for the NFE.io API key v2 (`brs_`). Credentials with v1 keys do not chan
 ### Changed
 
 - The lookups use the **API Key** when the **Data API Key** is empty, for a v2 key (`brs_`) with the lookup permissions. A v1 key with an empty Data API Key still stops before any request, as before, now with a message that mentions the v2 option.
+- Spaces and line breaks around a pasted key are removed before the request.
 - The descriptions of **API Key** and **Data API Key** present the v2 key first and the v1 keys as legacy.
 
 ## [0.2.1] - 2026-11-06

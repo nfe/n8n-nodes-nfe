@@ -27,9 +27,19 @@ describe('credential test', () => {
 		expect(message(401)).toContain('did not accept the API Key');
 		expect(message(403)).toContain('taxpayer:read');
 		expect(message(403)).toContain('By ID');
-		expect(message(403)).toContain('brg_');
 		expect(message(404)).toContain('brg_');
 		expect(message(404)).toContain('Assinaturas específicas');
+	});
+});
+
+describe('key sent to each service', () => {
+	const sent = async (url: string, credentials: { apiKey: string; dataApiKey: string }) =>
+		(await new NfeApi().authenticate(credentials, { url })).headers?.Authorization;
+
+	it('removes spaces and line breaks around a pasted key', async () => {
+		const pasted = { apiKey: ' brs_main\n', dataApiKey: ' ' };
+		expect(await sent(COMPANIES, pasted)).toBe('brs_main');
+		expect(await sent('https://legalentity.api.nfe.io/v2/legalentities', pasted)).toBe('brs_main');
 	});
 });
 

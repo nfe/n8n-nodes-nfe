@@ -66,12 +66,12 @@ Accounts created from 16/12/2026 have only v2 keys. Create the key in [app.nfe.i
 
 | To use | Permissions |
 |---|---|
-| Service Invoice operations | **NFS-e emitida**: **Consultar** and **Emitir**, plus **Cancelar** if you cancel invoices |
+| Get, list and download service invoices | **NFS-e emitida**: **Consultar** |
+| Issue service invoices and send them by email | **NFS-e emitida**: **Emitir** and **Consultar** |
+| Cancel service invoices | **NFS-e emitida**: **Cancelar** and **Consultar** |
 | Company list and the Company resource | **Consultar emitente** (`taxpayer:read`, group **Emitentes**) |
 | NFE.io Trigger | **Webhooks**: **Consultar** and **Gerenciar** |
 | Lookups (CNPJ, state registration, postal code) | **Consulta de CNPJ** and **Consulta de CEP** |
-
-The permission to read digital certificates is never available to a v2 key, and this package does not use it.
 
 A key for **all subscriptions** (`brg_`, "Conta inteira" or several subscriptions) **does not work with the invoice, company and webhook operations of this package**: NFE.io refuses it on those routes. The credential test and the nodes say so when you use one. Create a `brs_` key instead.
 
