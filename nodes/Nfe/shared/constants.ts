@@ -10,7 +10,7 @@ export const COMPANY_PAGE_SIZE = 50;
 export const MAX_PAGES = 2000;
 
 export const BILLABLE_NOTICE =
-	'Each run of this operation is a billable NFE.io lookup and needs the Data API Key in the credential.';
+	'Each run of this operation is a billable NFE.io lookup. It needs the Data API Key (v1 account) or a v2 API Key with the permissions "Consulta de CNPJ" and "Consulta de CEP".';
 
 export const TAX_REFORM_TABLES_URL =
 	'https://nfe.io/docs/documentacao/reforma-tributaria/conceitos-funcionais/tabelas-de-referencia/tabela-referencia-indicador-operacao/';

@@ -47,7 +47,8 @@ export const description: INodeProperties[] = [
 			{
 				name: 'Get Address by Postal Code',
 				value: 'getAddress',
-				description: 'Get the address of a CEP. Billable lookup, needs the Data API Key.',
+				description:
+					'Get the address of a CEP. Billable lookup, needs the Data API Key or a v2 key with lookup permissions.',
 				action: 'Get an address by postal code',
 			},
 			{
@@ -60,14 +61,14 @@ export const description: INodeProperties[] = [
 				name: 'Get Company by CNPJ',
 				value: 'getCompanyByCnpj',
 				description:
-					'Get the registration data of a company from the CNPJ (numeric or alphanumeric). Billable lookup, needs the Data API Key.',
+					'Get the registration data of a company from the CNPJ (numeric or alphanumeric). Billable lookup, needs the Data API Key or a v2 key with lookup permissions.',
 				action: 'Get a company by CNPJ',
 			},
 			{
 				name: 'Get State Registration',
 				value: 'getStateRegistration',
 				description:
-					'Get the state registrations (inscrição estadual) of a CNPJ in a state. Billable lookup, needs the Data API Key.',
+					'Get the state registrations (inscrição estadual) of a CNPJ in a state. Billable lookup, needs the Data API Key or a v2 key with lookup permissions.',
 				action: 'Get the state registration of a company',
 			},
 		],
@@ -120,18 +121,23 @@ export const description: INodeProperties[] = [
 ];
 
 /**
- * Billable services need the Data API Key; checking first avoids a call that can only be refused.
+ * Billable services use the Data API Key of a v1 account, or the API Key of a v2 account (prefix
+ * brs_) that has the lookup permissions. With neither, stop before any request: a call that can
+ * only be refused is useless.
  * They are also never retried automatically: a lookup that timed out may have been charged.
  */
 async function requireDataKey(ctx: IExecuteFunctions, itemIndex: number) {
 	const credentials = await ctx.getCredentials(CREDENTIAL_NAME, itemIndex);
-	if (typeof credentials.dataApiKey !== 'string' || credentials.dataApiKey.trim() === '') {
-		throw new NodeOperationError(ctx.getNode(), 'The Data API Key is missing in the credential', {
-			description:
-				'CNPJ, state registration and postal code lookups use the NFE.io Data API Key. Add it to the NFE.io credential and run again. No lookup was made.',
-			itemIndex,
-		});
-	}
+	const hasText = (value: unknown) => typeof value === 'string' && value.trim() !== '';
+	if (hasText(credentials.dataApiKey)) return;
+	const apiKey = typeof credentials.apiKey === 'string' ? credentials.apiKey.trim() : '';
+	if (apiKey.startsWith('brs_')) return;
+	throw new NodeOperationError(ctx.getNode(), 'The Data API Key is missing in the credential', {
+		description: apiKey.startsWith('brg_')
+			? 'This API Key is for all subscriptions (prefix brg_), which this node does not support. Create a key with "Assinaturas específicas" and one subscription (prefix brs_) with the permissions "Consulta de CNPJ" and "Consulta de CEP". No lookup was made.'
+			: 'CNPJ, state registration and postal code lookups use the NFE.io Data API Key of a v1 account. Add it to the NFE.io credential, or use a v2 API Key (prefix brs_) with the permissions "Consulta de CNPJ" and "Consulta de CEP". No lookup was made.',
+		itemIndex,
+	});
 }
 
 async function getCompanyByCnpj(

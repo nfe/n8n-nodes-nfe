@@ -22,7 +22,70 @@ export interface NormalizedApiMessage {
 }
 
 const DATA_API_HINT =
-	'CNPJ, state registration and postal code lookups use the Data API Key. Add it to the NFE.io credential.';
+	'CNPJ, state registration and postal code lookups use the Data API Key. Add it to the NFE.io credential. With a v2 API Key, leave the Data API Key empty and give the key the permissions "Consulta de CNPJ" and "Consulta de CEP".';
+
+/** Name shown by the app.nfe.io key screen for the permissions this package can ask for. */
+const PERMISSION_LABELS: Record<string, string> = {
+	'taxpayer:read': 'Consultar emitente',
+};
+
+const CREATE_KEY_HINT =
+	'The permissions of an existing key cannot be changed: create a new API key in app.nfe.io and paste it in the NFE.io credential.';
+
+const SINGLE_SUBSCRIPTION_HINT =
+	'v2 API keys for all subscriptions (prefix brg_) do not work with this node. Create a new API key with "Assinaturas específicas" and select one subscription only (prefix brs_).';
+
+export interface ApiProblem {
+	reason: string;
+	missingPermission: string;
+}
+
+/** Reads the machine fields of a problem+json answer (`reason`, `missingPermission.key`). */
+export function readApiProblem(rawBody: unknown): ApiProblem {
+	const body = parseBody(rawBody);
+	if (typeof body !== 'object' || body === null || Array.isArray(body)) {
+		return { reason: '', missingPermission: '' };
+	}
+	const data = body as IDataObject;
+	const missing = data.missingPermission;
+	return {
+		reason: asText(data.reason),
+		missingPermission:
+			typeof missing === 'object' && missing !== null
+				? asText((missing as IDataObject).key)
+				: asText(missing),
+	};
+}
+
+export const MISSING_COMPANY_READ = 'taxpayer:read';
+
+/** Messages for the v2 API key failures that need more than the status code. */
+function keyFailure(statusCode: number, body: unknown): FailureHint | undefined {
+	const { reason, missingPermission } = readApiProblem(body);
+	if (statusCode === 403 && missingPermission) {
+		const label = PERMISSION_LABELS[missingPermission];
+		const name = label ? `"${label}" (${missingPermission})` : missingPermission;
+		return missingPermission === MISSING_COMPANY_READ
+			? {
+					message: `This API key cannot read the companies of the account (permission ${name})`,
+					hint: `Company List and the Company resource need this permission. Other operations still work: choose the company in the By ID mode. To read companies, create a new key with the permission "${label}" in the group "Emitentes". ${CREATE_KEY_HINT}`,
+				}
+			: {
+					message: `This API key does not have the permission ${name}`,
+					hint: `Create a new key that includes this permission. ${CREATE_KEY_HINT}`,
+				};
+	}
+	if (
+		(statusCode === 403 && reason === 'token.resource_out_of_scope') ||
+		(statusCode === 404 && reason === 'token.subscription_unresolved')
+	) {
+		return {
+			message: 'This API key covers more than one subscription',
+			hint: SINGLE_SUBSCRIPTION_HINT,
+		};
+	}
+	return undefined;
+}
 
 function asText(value: unknown): string {
 	if (value === undefined || value === null) return '';
@@ -125,7 +188,7 @@ function defaultsFor(statusCode: number, url: string): Required<FailureHint> {
 				? { message: 'This key cannot use the NFE.io data services', hint: DATA_API_HINT }
 				: {
 						message: 'This API key has no access to the requested resource',
-						hint: 'Check that the key belongs to the account that owns the company.',
+						hint: 'Check that the key belongs to the account that owns the company and has the permission for this operation.',
 					};
 		case statusCode === 404:
 			return {
@@ -169,20 +232,26 @@ export function buildApiError(
 	override: FailureHint = {},
 ): NodeApiError {
 	const defaults = defaultsFor(failure.statusCode, url);
+	const keyHint = keyFailure(failure.statusCode, failure.body);
 	const { message: apiMessage, details } = normalizeApiMessage(failure.body);
 	const requestId = getRequestId(failure.headers);
 
-	const lines = [override.hint ?? defaults.hint];
+	// A key problem comes first: a "not found" written for one call would hide a wrong key.
+	const shown = keyHint ?? { ...defaults, ...override };
+	const lines = [shown.hint ?? defaults.hint];
 	if (apiMessage) lines.push(`NFE.io says: ${apiMessage}`);
 	for (const detail of details) lines.push(`- ${detail}`);
 	lines.push(`HTTP status: ${failure.statusCode}`);
 	if (requestId) lines.push(`Request ID: ${requestId}`);
 
 	const context: JsonObject = { statusCode: failure.statusCode, apiMessage, details };
+	const problem = readApiProblem(failure.body);
+	if (problem.reason) context.reason = problem.reason;
+	if (problem.missingPermission) context.missingPermission = problem.missingPermission;
 	if (requestId) context.requestId = requestId;
 
 	return new NodeApiError(node, context, {
-		message: override.message ?? defaults.message,
+		message: shown.message ?? defaults.message,
 		description: lines.join('\n'),
 		httpCode: String(failure.statusCode),
 		itemIndex,

@@ -35,7 +35,7 @@ export class NfeApi implements ICredentialType {
 			required: true,
 			default: '',
 			description:
-				'Main key of the NFE.io account, used for service invoices, companies and webhooks',
+				'API key created in app.nfe.io, with "Assinaturas específicas" and one subscription (prefix brs_). Give it the permissions of the operations you use: service invoices (NFS-e emitida), webhooks for the trigger and "Consultar emitente" for the company list. A key of the legacy v1 account (the "Nota Fiscal" key of the Chaves de acesso tab) also works. Keys for all subscriptions (prefix brg_) do not work with this node.',
 		},
 		{
 			displayName: 'Data API Key',
@@ -44,7 +44,7 @@ export class NfeApi implements ICredentialType {
 			typeOptions: { password: true },
 			default: '',
 			description:
-				'Key for the data services (CNPJ, state registration and postal code lookups). Only needed for the Lookup operations.',
+				'Only for the legacy v1 account: the "Dados" key used by the CNPJ, state registration and postal code lookups. Leave it empty with a v2 key: the API Key is used, and it needs the permissions "Consulta de CNPJ" and "Consulta de CEP".',
 		},
 	];
 
@@ -53,21 +53,54 @@ export class NfeApi implements ICredentialType {
 		requestOptions: IHttpRequestOptions,
 	): Promise<IHttpRequestOptions> {
 		const useDataKey = DATA_API_HOSTS.includes(requestHost(requestOptions));
-		const key = useDataKey ? credentials.dataApiKey : credentials.apiKey;
+		// The Data API Key is only needed with a v1 account. When it is empty, the API Key
+		// is sent instead: a v2 key can carry the lookup permissions.
+		// Both are trimmed: a key pasted with a space or a line break is refused by the API.
+		const text = (value: unknown) => (typeof value === 'string' ? value.trim() : '');
+		const key = (useDataKey && text(credentials.dataApiKey)) || text(credentials.apiKey);
 		return {
 			...requestOptions,
 			headers: {
 				...requestOptions.headers,
-				Authorization: typeof key === 'string' ? key : '',
+				Authorization: key,
 			},
 		};
 	}
 
+	// A declarative test fails on every status outside 2xx, so a valid v2 key without the permission
+	// to read companies (403) cannot pass it. The rules give each refusal a message that says
+	// what to do. The credential can be saved anyway, and everything but the company list works.
 	test: ICredentialTestRequest = {
 		request: {
 			baseURL: 'https://api.nfse.io',
 			url: '/v2/companies',
 			qs: { limit: 1 },
 		},
+		rules: [
+			{
+				type: 'responseCode',
+				properties: {
+					value: 401,
+					message:
+						'NFE.io did not accept the API Key. Check that it is complete and was not deleted.',
+				},
+			},
+			{
+				type: 'responseCode',
+				properties: {
+					value: 403,
+					message:
+						'The key was refused for listing companies. If it is a valid v2 key, it lacks the permission "Consultar emitente" (taxpayer:read): the company list will not load, but invoices and the trigger work. Save the credential and choose the company with the By ID mode, or create a new key with that permission.',
+				},
+			},
+			{
+				type: 'responseCode',
+				properties: {
+					value: 404,
+					message:
+						'This key probably covers more than one subscription (prefix brg_), which does not work with this node. Create a key with "Assinaturas específicas" and one subscription only (prefix brs_).',
+				},
+			},
+		],
 	};
 }

@@ -145,7 +145,17 @@ describe('NfeApi credential', () => {
 			url: 'https://address.api.nfe.io/v2/addresses/1',
 			headers: { Accept: 'application/json' },
 		});
-		expect(result.headers).toEqual({ Accept: 'application/json', Authorization: '' });
+		expect(result.headers).toEqual({ Accept: 'application/json', Authorization: 'main-key' });
+	});
+
+	it('sends the API Key to the data services when the Data API Key is empty', async () => {
+		const url = 'https://legalentity.api.nfe.io/v3/legalentities/basicInfo/1';
+		for (const dataApiKey of [undefined, '', '   ']) {
+			expect(await authorization({ url }, { apiKey: 'brs_main', dataApiKey })).toBe('brs_main');
+		}
+		expect(await authorization({ url }, { apiKey: 'brs_main', dataApiKey: ' data-key ' })).toBe(
+			'data-key',
+		);
 	});
 
 	it('tests the main key on the v2 companies endpoint', () => {
@@ -154,6 +164,15 @@ describe('NfeApi credential', () => {
 			url: '/v2/companies',
 			qs: { limit: 1 },
 		});
+	});
+
+	it('describes the v2 key first and the v1 keys as legacy', () => {
+		const [apiKey, dataApiKey] = credential.properties;
+		expect(apiKey.description).toContain('brs_');
+		expect(apiKey.description).toContain('legacy v1');
+		expect(apiKey.description).toContain('brg_');
+		expect(dataApiKey.description).toContain('legacy v1');
+		expect(dataApiKey.description).toContain('Leave it empty with a v2 key');
 	});
 });
 
