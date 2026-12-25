@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.3.0] - 2026-12-24
 
 Support for the NFE.io API key v2 (`brs_`). Credentials with v1 keys do not change.
 
@@ -94,6 +94,7 @@ A rewrite of the NFE.io node with the NFS-e API V3 and the tax reform fields, pl
 	- **Download XML** of a service invoice.
 	- **Send Email** with the service invoice to the borrower.
 
+[0.3.0]: https://github.com/nfe/n8n-nodes-nfe/compare/0.2.1...0.3.0
 [0.2.1]: https://github.com/nfe/n8n-nodes-nfe/compare/0.2.0...0.2.1
 [0.2.0]: https://github.com/nfe/n8n-nodes-nfe/compare/v0.1.0...0.2.0
 [0.1.0]: https://github.com/nfe/n8n-nodes-nfe/tree/v0.1.0
