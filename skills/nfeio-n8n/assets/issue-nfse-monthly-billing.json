@@ -1,0 +1,257 @@
+{
+  "name": "NFE.io: issue the NFS-e of a monthly billing run",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Issue the NFS-e of a monthly billing run\n\n1. Create an **NFE.io API** credential named `NFE.io account`.\n2. Replace **Bills of the Month (sample)** with your source (database, spreadsheet, billing system) and send one item per bill to **Issue NFS-e**.\n3. Set the time in **Every Month**.\n\nEvery run issues real invoices. Use a test company first.\n\nThe External ID is `<contract>-<billing month>`: running the same month again returns the invoices that already exist.",
+        "height": 340,
+        "width": 460
+      },
+      "id": "029f03fd-364e-5cb8-8a3a-e91c51002785",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### The result comes later\n\n**Wait for Authorization** is off, so hundreds of invoices do not hold the execution. Accepted here means *received by NFE.io*. Follow the authorization and the refusals in workflows that start from the **NFE.io Trigger**.",
+        "height": 200,
+        "width": 380,
+        "color": 3
+      },
+      "id": "f5effa42-53fe-58b3-a845-eccedf1cc50d",
+      "name": "Sticky Note1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        660,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 1,
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "fee54ecf-9b85-5ae6-974e-e4f50d50bac4",
+      "name": "Every Month",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"companyId\": \"your-nfe-company-id\",\n  \"billingMonth\": \"2026-12\",\n  \"bills\": [\n    {\n      \"contractId\": \"C-001\",\n      \"description\": \"Support plan, December 2026\",\n      \"amount\": 150.0,\n      \"cityServiceCode\": \"your-city-service-code\",\n      \"customer\": {\n        \"name\": \"Maria Example\",\n        \"taxNumber\": \"123.456.789-09\",\n        \"email\": \"maria@example.com\"\n      }\n    },\n    {\n      \"contractId\": \"C-002\",\n      \"description\": \"Hosting plan, December 2026\",\n      \"amount\": 320.5,\n      \"cityServiceCode\": \"your-city-service-code\",\n      \"customer\": {\n        \"name\": \"Empresa Exemplo Ltda\",\n        \"taxNumber\": \"00.623.904/0001-73\",\n        \"email\": \"financeiro@example.com\"\n      }\n    }\n  ]\n}\n",
+        "options": {}
+      },
+      "id": "faade86b-2deb-5e6a-ac2d-eca0d9bfe994",
+      "name": "Bills of the Month (sample)",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "bills",
+        "include": "allOtherFields",
+        "options": {}
+      },
+      "id": "f68395dc-b802-5b58-8894-1767359cfb6b",
+      "name": "One Item per Bill",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "serviceInvoice",
+        "operation": "issue",
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.companyId }}"
+        },
+        "cityServiceCode": "={{ $json.bills.cityServiceCode }}",
+        "description": "={{ $json.bills.description }}",
+        "servicesAmount": "={{ $json.bills.amount }}",
+        "borrowerInput": "fields",
+        "borrowerName": "={{ $json.bills.customer.name }}",
+        "borrowerFederalTaxNumber": "={{ $json.bills.customer.taxNumber }}",
+        "borrowerDetails": {
+          "email": "={{ $json.bills.customer.email }}"
+        },
+        "additionalFields": {
+          "externalId": "={{ $json.bills.contractId + '-' + $json.billingMonth }}"
+        },
+        "waitForAuthorization": false
+      },
+      "id": "5d5d559a-498b-57aa-9249-ed75a4ad7215",
+      "name": "Issue NFS-e",
+      "type": "n8n-nodes-nfe.nfe",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ],
+      "onError": "continueRegularOutput",
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0598328f-e34d-5849-9b36-e5af99b0a010",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a3cc2993-1bd4-5db1-b3fc-ad22bd7b682d",
+      "name": "Accepted by NFE.io?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { externalId: $json.externalId, invoiceId: $json.id, flowStatus: $json.flowStatus, alreadyExisted: $json.alreadyExisted } }}",
+        "options": {}
+      },
+      "id": "8bcca7a1-c4cc-5ab9-ab33-609601018708",
+      "name": "Accepted",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ { contractId: $('One Item per Bill').item.json.bills.contractId, error: $json.error, description: $json.description } }}",
+        "options": {}
+      },
+      "id": "a0cdcc52-5323-54bf-9dc0-52ce3caf9f92",
+      "name": "Not Accepted",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1120,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Every Month": {
+      "main": [
+        [
+          {
+            "node": "Bills of the Month (sample)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bills of the Month (sample)": {
+      "main": [
+        [
+          {
+            "node": "One Item per Bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One Item per Bill": {
+      "main": [
+        [
+          {
+            "node": "Issue NFS-e",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue NFS-e": {
+      "main": [
+        [
+          {
+            "node": "Accepted by NFE.io?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Accepted by NFE.io?": {
+      "main": [
+        [
+          {
+            "node": "Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Not Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

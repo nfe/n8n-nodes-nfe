@@ -20,6 +20,19 @@ npm run scan    # the official scanner checks on the source and on the npm tarba
 
 `npm run dev` (from `@n8n/node-cli`) also works: it starts the latest n8n with the package linked and rebuilds on change. The Docker setup below pins an exact n8n version instead.
 
+## Agent skill
+
+`skills/nfeio-n8n/` is a skill for AI assistants (see the README). Part of it is generated from the code:
+
+| File | Source |
+|---|---|
+| `references/parameters.md`, `scripts/node-schema.json` | The descriptions of both nodes |
+| `assets/*.json` | Copies of `examples/*.json` |
+
+After changing a node field, an event or an example, run `npm run build && npm run skill:build` and commit the result. The unit tests fail when these files are out of date, when a snippet of the skill does not pass its own checker or when a link is broken.
+
+`SKILL.md`, `references/recipes.md` and `references/setup-and-errors.md` are written by hand. Review them when the behavior of a node changes. The skill is not in the npm package: a change in it does not need a new version.
+
 ## Local n8n in Docker
 
 Keep the Compose file outside the repository (for example in a sibling folder), so local data and keys never end up in git. The package is mounted read-only as a custom extension, the same layout `n8n-node dev` uses (`<custom folder>/node_modules/<package name>`):
