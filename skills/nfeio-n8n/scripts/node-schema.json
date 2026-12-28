@@ -1,0 +1,1140 @@
+{
+	"generatedBy": "npm run skill:build",
+	"credential": "nfeApi",
+	"action": {
+		"type": "n8n-nodes-nfe.nfe",
+		"toolType": "n8n-nodes-nfe.nfeTool",
+		"typeVersion": 2,
+		"toolFields": [
+			"descriptionType",
+			"toolDescription"
+		],
+		"defaultResource": "serviceInvoice",
+		"resources": {
+			"serviceInvoice": {
+				"defaultOperation": "issue",
+				"operations": {
+					"cancel": {
+						"label": "Cancel",
+						"description": "Request the cancellation of an issued service invoice",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							},
+							"waitForCancellation": {
+								"label": "Wait for Cancellation",
+								"type": "boolean",
+								"default": true,
+								"description": "Whether to wait until the city confirms or rejects the cancellation before returning the invoice"
+							},
+							"waitTimeout": {
+								"label": "Timeout (Seconds)",
+								"type": "number",
+								"default": 60,
+								"description": "How long to wait before returning the invoice as it is (with waitTimedOut set to true)",
+								"showWhen": {
+									"waitForCancellation": [
+										true
+									]
+								}
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"downloadCancellationXml": {
+						"label": "Download Cancellation XML",
+						"description": "Download the XML of the cancellation event (national environment only)",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							},
+							"binaryPropertyName": {
+								"label": "Put Output File in Field",
+								"type": "string",
+								"required": true,
+								"default": "data"
+							}
+						}
+					},
+					"downloadPdf": {
+						"label": "Download PDF",
+						"description": "Download the PDF of a service invoice as a file",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							},
+							"binaryPropertyName": {
+								"label": "Put Output File in Field",
+								"type": "string",
+								"required": true,
+								"default": "data"
+							}
+						}
+					},
+					"downloadXml": {
+						"label": "Download XML",
+						"description": "Download the XML of a service invoice as a file",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							},
+							"binaryPropertyName": {
+								"label": "Put Output File in Field",
+								"type": "string",
+								"required": true,
+								"default": "data"
+							}
+						}
+					},
+					"get": {
+						"label": "Get",
+						"description": "Get a service invoice by its NFE.io ID",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"getByExternalId": {
+						"label": "Get by External ID",
+						"description": "Find service invoices by the External ID sent at issue time",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"externalId": {
+								"label": "External ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "External ID sent when the invoice was issued",
+								"example": "order-1234"
+							},
+							"failIfNotFound": {
+								"label": "Fail If Not Found",
+								"type": "boolean",
+								"default": false,
+								"description": "Whether to stop with a message when no invoice has this External ID, instead of returning no items"
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"getAll": {
+						"label": "Get Many",
+						"description": "List the service invoices of a company",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"returnAll": {
+								"label": "Return All",
+								"type": "boolean",
+								"default": false,
+								"description": "Whether to return all results or only up to a given limit"
+							},
+							"limit": {
+								"label": "Limit",
+								"type": "number",
+								"default": 50,
+								"description": "Max number of results to return",
+								"showWhen": {
+									"returnAll": [
+										false
+									]
+								}
+							},
+							"filters": {
+								"label": "Filters",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"issuedBegin": {
+										"label": "Accrual Date From",
+										"type": "dateTime",
+										"default": "",
+										"description": "Only invoices with accrual date (competência) on or after this day"
+									},
+									"issuedEnd": {
+										"label": "Accrual Date To",
+										"type": "dateTime",
+										"default": "",
+										"description": "Only invoices with accrual date (competência) on or before this day"
+									},
+									"createdBegin": {
+										"label": "Created From",
+										"type": "dateTime",
+										"default": "",
+										"description": "Only invoices created on or after this day"
+									},
+									"createdEnd": {
+										"label": "Created To",
+										"type": "dateTime",
+										"default": "",
+										"description": "Only invoices created on or before this day"
+									}
+								}
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"issue": {
+						"label": "Issue",
+						"description": "Issue a service invoice (NFS-e). Each run sends a real fiscal document to the city.",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"cityServiceCode": {
+								"label": "City Service Code",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "Service code of the city where the company is registered",
+								"example": "10677"
+							},
+							"description": {
+								"label": "Description",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "Description of the services, printed on the invoice"
+							},
+							"servicesAmount": {
+								"label": "Services Amount",
+								"type": "number",
+								"required": true,
+								"default": 0,
+								"description": "Total amount of the services, in BRL"
+							},
+							"borrowerInput": {
+								"label": "Borrower Input",
+								"type": "options",
+								"default": "fields",
+								"description": "How to enter the borrower (the customer who receives the invoice)",
+								"options": [
+									"fields",
+									"json",
+									"none"
+								]
+							},
+							"borrowerName": {
+								"label": "Borrower Name",
+								"type": "string",
+								"default": "",
+								"description": "Legal name of the company or full name of the person",
+								"example": "ACME Ltda",
+								"showWhen": {
+									"borrowerInput": [
+										"fields"
+									]
+								}
+							},
+							"borrowerFederalTaxNumber": {
+								"label": "Borrower Federal Tax Number",
+								"type": "string",
+								"default": "",
+								"description": "CPF or CNPJ (numeric or alphanumeric). Punctuation is removed and leading zeros are kept.",
+								"example": "00.623.904/0001-73",
+								"showWhen": {
+									"borrowerInput": [
+										"fields"
+									]
+								}
+							},
+							"borrowerType": {
+								"label": "Borrower Type",
+								"type": "options",
+								"default": "auto",
+								"description": "Type of the borrower",
+								"options": [
+									"auto",
+									"LegalEntity",
+									"NaturalPerson"
+								],
+								"showWhen": {
+									"borrowerInput": [
+										"fields"
+									]
+								}
+							},
+							"borrowerDetails": {
+								"label": "Borrower Details",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"cityCode": {
+										"label": "City Code (IBGE)",
+										"type": "string",
+										"default": "",
+										"description": "Seven-digit IBGE code of the city. Use the Lookup resource to find it by postal code.",
+										"example": "4106902"
+									},
+									"cityName": {
+										"label": "City Name",
+										"type": "string",
+										"default": "",
+										"example": "Curitiba"
+									},
+									"additionalInformation": {
+										"label": "Complement",
+										"type": "string",
+										"default": "",
+										"example": "Room 12"
+									},
+									"country": {
+										"label": "Country",
+										"type": "string",
+										"default": "BRA",
+										"description": "Three-letter country code (ISO 3166-1 alpha-3)"
+									},
+									"district": {
+										"label": "District",
+										"type": "string",
+										"default": "",
+										"example": "Centro"
+									},
+									"email": {
+										"label": "Email",
+										"type": "string",
+										"default": "",
+										"description": "Email address that receives the invoice",
+										"example": "name@email.com"
+									},
+									"municipalTaxNumber": {
+										"label": "Municipal Tax Number",
+										"type": "string",
+										"default": ""
+									},
+									"number": {
+										"label": "Number",
+										"type": "string",
+										"default": "",
+										"example": "100"
+									},
+									"phoneNumber": {
+										"label": "Phone",
+										"type": "string",
+										"default": "",
+										"example": "4133334444"
+									},
+									"postalCode": {
+										"label": "Postal Code",
+										"type": "string",
+										"default": "",
+										"example": "80010-000"
+									},
+									"state": {
+										"label": "State",
+										"type": "string",
+										"default": "",
+										"example": "PR"
+									},
+									"stateTaxNumber": {
+										"label": "State Tax Number",
+										"type": "string",
+										"default": ""
+									},
+									"street": {
+										"label": "Street",
+										"type": "string",
+										"default": "",
+										"example": "Rua XV de Novembro"
+									}
+								},
+								"showWhen": {
+									"borrowerInput": [
+										"fields"
+									]
+								}
+							},
+							"borrowerJson": {
+								"label": "Borrower (JSON)",
+								"type": "json",
+								"default": "{\n  \"type\": \"LegalEntity\",\n  \"name\": \"\",\n  \"federalTaxNumber\": \"\",\n  \"email\": \"\"\n}",
+								"description": "Borrower object of the NFE.io API (V3)",
+								"showWhen": {
+									"borrowerInput": [
+										"json"
+									]
+								}
+							},
+							"additionalFields": {
+								"label": "Additional Fields",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"accrualOn": {
+										"label": "Accrual Date",
+										"type": "dateTime",
+										"default": "",
+										"description": "Date the service was provided (competência). Defaults to the issue date."
+									},
+									"additionalInformation": {
+										"label": "Additional Information",
+										"type": "string",
+										"default": ""
+									},
+									"cnaeCode": {
+										"label": "CNAE Code",
+										"type": "string",
+										"default": "",
+										"description": "Only when the city requires it",
+										"example": "6201501"
+									},
+									"externalId": {
+										"label": "External ID",
+										"type": "string",
+										"default": "",
+										"description": "Your unique ID for this invoice, e.g. the order number. Issuing again with the same ID returns the existing invoice instead of a new one. When empty, the node creates an ID that only covers retries inside the same execution.",
+										"example": "order-1234"
+									},
+									"federalServiceCode": {
+										"label": "Federal Service Code",
+										"type": "string",
+										"default": "",
+										"description": "Service item of the LC 116 list, in the NN.NN format",
+										"example": "01.07"
+									},
+									"intermediary": {
+										"label": "Intermediary (JSON)",
+										"type": "json",
+										"default": "{}",
+										"description": "Intermediary object of the NFE.io API, same structure as the borrower"
+									},
+									"issuedOn": {
+										"label": "Issued On",
+										"type": "dateTime",
+										"default": "",
+										"description": "Issue date of the invoice. Defaults to now."
+									},
+									"location": {
+										"label": "Location (JSON)",
+										"type": "json",
+										"default": "{}",
+										"description": "Where the service was provided, when different from the company address"
+									},
+									"nbsCode": {
+										"label": "NBS Code",
+										"type": "string",
+										"default": "",
+										"description": "Nine-digit NBS code. Dots are removed.",
+										"example": "1.1502.10.00"
+									},
+									"paidAmount": {
+										"label": "Paid Amount",
+										"type": "number",
+										"default": 0
+									},
+									"rpsNumber": {
+										"label": "RPS Number",
+										"type": "number",
+										"default": 0
+									},
+									"rpsSerialNumber": {
+										"label": "RPS Serial Number",
+										"type": "string",
+										"default": ""
+									}
+								}
+							},
+							"issTaxes": {
+								"label": "ISS",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"discountConditionedAmount": {
+										"label": "Conditioned Discount",
+										"type": "number",
+										"default": 0
+									},
+									"deductionsAmount": {
+										"label": "Deductions Amount",
+										"type": "number",
+										"default": 0
+									},
+									"immunityType": {
+										"label": "Immunity Type",
+										"type": "options",
+										"default": "Unspecified",
+										"description": "Only when Taxation Type is Immune",
+										"options": [
+											"BooksPressPaper",
+											"BrazilianMusicPhonograms",
+											"PartiesUnionsEducationSocialNonprofit",
+											"PublicEntitiesMutual",
+											"Temples",
+											"Unspecified"
+										]
+									},
+									"issRate": {
+										"label": "ISS Rate",
+										"type": "number",
+										"default": 0,
+										"description": "ISS rate as a fraction, e.g. 0.02 for 2%"
+									},
+									"issTaxAmount": {
+										"label": "ISS Tax Amount",
+										"type": "number",
+										"default": 0
+									},
+									"retentionType": {
+										"label": "Retention Type",
+										"type": "options",
+										"default": "NotWithheld",
+										"description": "Who pays the ISS",
+										"options": [
+											"NotWithheld",
+											"WithheldByBuyer",
+											"WithheldByIntermediary"
+										]
+									},
+									"taxationType": {
+										"label": "Taxation Type",
+										"type": "options",
+										"default": "WithinCity",
+										"options": [
+											"Export",
+											"Free",
+											"Immune",
+											"None",
+											"ObjectiveImune",
+											"OutsideCity",
+											"OutsideCityFree",
+											"OutsideCityImmune",
+											"OutsideCitySuspended",
+											"OutsideCitySuspendedAdministrativeProcedure",
+											"SuspendedAdministrativeProcedure",
+											"SuspendedCourtDecision",
+											"WithinCity"
+										]
+									},
+									"discountUnconditionedAmount": {
+										"label": "Unconditioned Discount",
+										"type": "number",
+										"default": 0
+									}
+								}
+							},
+							"federalWithholdings": {
+								"label": "Federal Withholdings",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"cofinsAmountWithheld": {
+										"label": "COFINS Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"csllAmountWithheld": {
+										"label": "CSLL Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"inssAmountWithheld": {
+										"label": "INSS Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"irAmountWithheld": {
+										"label": "IR Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"issAmountWithheld": {
+										"label": "ISS Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"othersAmountWithheld": {
+										"label": "Others Withheld",
+										"type": "number",
+										"default": 0
+									},
+									"pisAmountWithheld": {
+										"label": "PIS Withheld",
+										"type": "number",
+										"default": 0
+									}
+								}
+							},
+							"taxReform": {
+								"label": "Tax Reform (IBS/CBS)",
+								"type": "collection",
+								"default": {},
+								"fields": {
+									"classCode": {
+										"label": "Classification Code",
+										"type": "string",
+										"default": "",
+										"description": "Six-digit IBS/CBS tax classification code (cClassTrib)",
+										"example": "000001"
+									},
+									"destinationIndicator": {
+										"label": "Destination Indicator",
+										"type": "options",
+										"default": "SameAsBuyer",
+										"options": [
+											"DifferentFromBuyer",
+											"SameAsBuyer"
+										]
+									},
+									"operationIndicator": {
+										"label": "Operation Indicator",
+										"type": "string",
+										"default": "",
+										"description": "Six-digit operation indicator (cIndOp) that defines where IBS/CBS is due",
+										"example": "100301"
+									},
+									"overrides": {
+										"label": "Overrides (JSON)",
+										"type": "json",
+										"default": "{}",
+										"description": "Other fields of the ibsCbs group, merged as sent (for example ibs and cbs to replace the calculation)"
+									},
+									"recipient": {
+										"label": "Recipient (JSON)",
+										"type": "json",
+										"default": "{}",
+										"description": "Final recipient of the service, when different from the borrower"
+									},
+									"situationCode": {
+										"label": "Situation Code",
+										"type": "string",
+										"default": "",
+										"description": "IBS/CBS tax situation code. Derived from the classification code when empty.",
+										"example": "000"
+									}
+								}
+							},
+							"waitForAuthorization": {
+								"label": "Wait for Authorization",
+								"type": "boolean",
+								"default": true,
+								"description": "Whether to wait until the city authorizes or rejects the invoice before returning it"
+							},
+							"waitTimeout": {
+								"label": "Timeout (Seconds)",
+								"type": "number",
+								"default": 60,
+								"description": "How long to wait before returning the invoice as it is (with waitTimedOut set to true)",
+								"showWhen": {
+									"waitForAuthorization": [
+										true
+									]
+								}
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"sendEmail": {
+						"label": "Send Email",
+						"description": "Send the invoice by email to the borrower",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company (provider) that issues the service invoice"
+							},
+							"invoiceId": {
+								"label": "Invoice ID",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "ID of the service invoice in NFE.io",
+								"example": "0123456789abcdef01234567"
+							}
+						}
+					}
+				}
+			},
+			"company": {
+				"defaultOperation": "get",
+				"operations": {
+					"get": {
+						"label": "Get",
+						"description": "Get a company of the NFE.io account",
+						"fields": {
+							"companyId": {
+								"label": "Company",
+								"type": "resourceLocator",
+								"required": true,
+								"default": {
+									"mode": "list",
+									"value": ""
+								},
+								"description": "Company to get"
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"getAll": {
+						"label": "Get Many",
+						"description": "List the companies of the NFE.io account",
+						"fields": {
+							"returnAll": {
+								"label": "Return All",
+								"type": "boolean",
+								"default": false,
+								"description": "Whether to return all results or only up to a given limit"
+							},
+							"limit": {
+								"label": "Limit",
+								"type": "number",
+								"default": 50,
+								"description": "Max number of results to return",
+								"showWhen": {
+									"returnAll": [
+										false
+									]
+								}
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "simplified",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					}
+				}
+			},
+			"lookup": {
+				"defaultOperation": "getCompanyByCnpj",
+				"operations": {
+					"getAddress": {
+						"label": "Get Address by Postal Code",
+						"description": "Get the address of a CEP. Billable lookup, needs the Data API Key or a v2 key with lookup permissions.",
+						"fields": {
+							"postalCode": {
+								"label": "Postal Code",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "CEP with 8 digits, with or without the dash",
+								"example": "80010-000"
+							}
+						}
+					},
+					"getCityCode": {
+						"label": "Get City Code by Postal Code",
+						"description": "Get the IBGE city code and name of a CEP. Free, no key needed.",
+						"fields": {
+							"postalCode": {
+								"label": "Postal Code",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "CEP with 8 digits, with or without the dash",
+								"example": "80010-000"
+							}
+						}
+					},
+					"getCompanyByCnpj": {
+						"label": "Get Company by CNPJ",
+						"description": "Get the registration data of a company from the CNPJ (numeric or alphanumeric). Billable lookup, needs the Data API Key or a v2 key with lookup permissions.",
+						"fields": {
+							"cnpj": {
+								"label": "CNPJ",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "CNPJ with or without punctuation. Validated before the lookup, so a typo is not billed.",
+								"example": "00.623.904/0001-73"
+							},
+							"output": {
+								"label": "Output",
+								"type": "options",
+								"default": "raw",
+								"options": [
+									"raw",
+									"selected",
+									"simplified"
+								]
+							},
+							"fields": {
+								"label": "Fields",
+								"type": "string",
+								"default": "",
+								"description": "Comma-separated list of fields to return. Use dots for nested fields.",
+								"example": "number,status,borrower.name",
+								"showWhen": {
+									"output": [
+										"selected"
+									]
+								}
+							}
+						}
+					},
+					"getStateRegistration": {
+						"label": "Get State Registration",
+						"description": "Get the state registrations (inscrição estadual) of a CNPJ in a state. Billable lookup, needs the Data API Key or a v2 key with lookup permissions.",
+						"fields": {
+							"cnpj": {
+								"label": "CNPJ",
+								"type": "string",
+								"required": true,
+								"default": "",
+								"description": "CNPJ with or without punctuation. Validated before the lookup, so a typo is not billed.",
+								"example": "00.623.904/0001-73"
+							},
+							"state": {
+								"label": "State",
+								"type": "options",
+								"required": true,
+								"default": "SP",
+								"description": "State where the registration is searched",
+								"options": [
+									"AC",
+									"AL",
+									"AM",
+									"AP",
+									"BA",
+									"CE",
+									"DF",
+									"ES",
+									"GO",
+									"MA",
+									"MG",
+									"MS",
+									"MT",
+									"PA",
+									"PB",
+									"PE",
+									"PI",
+									"PR",
+									"RJ",
+									"RN",
+									"RO",
+									"RR",
+									"RS",
+									"SC",
+									"SE",
+									"SP",
+									"TO"
+								]
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"trigger": {
+		"type": "n8n-nodes-nfe.nfeTrigger",
+		"typeVersion": 1,
+		"fields": {
+			"events": {
+				"label": "Event Names or IDs",
+				"type": "multiOptions",
+				"required": true,
+				"default": [],
+				"description": "Events that start the workflow. Choose from the list, or specify IDs using an expression."
+			},
+			"companyId": {
+				"label": "Company",
+				"type": "resourceLocator",
+				"default": {
+					"mode": "list",
+					"value": ""
+				},
+				"description": "Only start for events of this company. Events without a company (for example product tax events) always start the workflow."
+			}
+		},
+		"allEvents": "*",
+		"events": [
+			"consumer_invoice.cancelled_error",
+			"consumer_invoice.cancelled_failed",
+			"consumer_invoice.cancelled_successfully",
+			"consumer_invoice.issued_error",
+			"consumer_invoice.issued_failed",
+			"consumer_invoice.issued_successfully",
+			"legal_entity_taxpayer:updated_sucessfully",
+			"product_invoice.cancelled_error",
+			"product_invoice.cancelled_failed",
+			"product_invoice.cancelled_successfully",
+			"product_invoice.cce_error",
+			"product_invoice.cce_failed",
+			"product_invoice.cce_successfully",
+			"product_invoice.dfe_event_error",
+			"product_invoice.dfe_event_failed",
+			"product_invoice.dfe_event_successfully",
+			"product_invoice.disabled_error",
+			"product_invoice.disabled_failed",
+			"product_invoice.disabled_successfully",
+			"product_invoice.issued_error",
+			"product_invoice.issued_failed",
+			"product_invoice.issued_successfully",
+			"product_invoice_inbound.event_raised_successfully",
+			"product_invoice_inbound.input_event_raised_successfully",
+			"product_invoice_inbound.issued_successfully",
+			"product_invoice_inbound_summary.event_raised_successfully",
+			"product_invoice_inbound_summary.issued_successfully",
+			"product_tax.created_successfully",
+			"product_tax.creation_failed",
+			"product_tax.custom_rules_requested",
+			"service_invoice.cancelled_error",
+			"service_invoice.cancelled_failed",
+			"service_invoice.cancelled_successfully",
+			"service_invoice.issued_error",
+			"service_invoice.issued_failed",
+			"service_invoice.issued_successfully",
+			"service_invoice.pulled",
+			"service_invoice_inbound.event_raised_successfully",
+			"service_invoice_inbound.issued_successfully",
+			"service_invoice_inbound.outbound_successfully",
+			"tax_payment_form.created_successfully",
+			"tax_payment_form.creation_failed",
+			"tax_payment_form.creation_not_needed",
+			"transportation_invoice_inbound.event_raised_successfully",
+			"transportation_invoice_inbound.issued_successfully"
+		],
+		"discardedEvents": [
+			"service_invoice.issued",
+			"service_invoice.cancelled"
+		]
+	}
+}

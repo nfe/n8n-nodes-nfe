@@ -45,6 +45,7 @@
 		"test": "vitest run --coverage",
 		"test:integration": "vitest run --config vitest.integration.config.mts",
 		"scan": "node scripts/scan.mjs",
+		"skill:build": "node scripts/build-skill.mjs",
 		"release": "n8n-node release",
 		"prepublishOnly": "n8n-node prerelease"
 	},

@@ -1,0 +1,150 @@
+{
+  "name": "NFE.io: warn the team when the city refuses an NFS-e",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Warn the team when the city refuses an NFS-e\n\n1. Create an **NFE.io API** credential named `NFE.io account` and a **Telegram** credential.\n2. Choose your company in **NFE.io Trigger**, or leave it empty to follow every company of the account.\n3. Set the chat ID in **Warn the Team** and activate the workflow. n8n must be reachable over public HTTPS.\n\nNFE.io can deliver the same event again: **Skip Repeated Deliveries** keeps the first one.",
+        "height": 290,
+        "width": 460
+      },
+      "id": "029f03fd-364e-5cb8-8a3a-e91c51002785",
+      "name": "Sticky Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -100,
+        -360
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "service_invoice.issued_failed",
+          "service_invoice.issued_error"
+        ],
+        "companyId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        }
+      },
+      "id": "8110a6c1-285c-59ad-b967-3cff4d952938",
+      "name": "NFE.io Trigger",
+      "type": "n8n-nodes-nfe.nfeTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "16670880-77a8-5859-b3c0-b82c07d0d076",
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.deliveryId }}",
+        "options": {}
+      },
+      "id": "b7ced059-5d20-5afa-8493-127a7f462ccb",
+      "name": "Skip Repeated Deliveries",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "serviceInvoice",
+        "operation": "get",
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.companyId }}"
+        },
+        "invoiceId": "={{ $json.payload.id }}"
+      },
+      "id": "c3026fc6-5a7e-59a5-9959-b8acd3a9369d",
+      "name": "Get Refused Invoice",
+      "type": "n8n-nodes-nfe.nfe",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ],
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "your-telegram-chat-id",
+        "text": "=NFS-e refused by the city\nExternal ID: {{ $json.externalId }}\nCustomer: {{ $json.borrowerName }}\nAmount: R$ {{ $json.servicesAmount }}\nReason: {{ $json.flowMessage }}\n\nFix the data and issue it again with a new External ID.",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "id": "04524ab9-92fa-508d-9474-3ba9d75b2aa9",
+      "name": "Warn the Team",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        660,
+        0
+      ],
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "NFE.io Trigger": {
+      "main": [
+        [
+          {
+            "node": "Skip Repeated Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Repeated Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Get Refused Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Refused Invoice": {
+      "main": [
+        [
+          {
+            "node": "Warn the Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

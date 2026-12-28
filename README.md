@@ -205,8 +205,20 @@ Each event becomes one item:
 Importable workflows are in [`examples/`](examples/):
 
 - Issue an NFS-e with IBS/CBS for a paid order, wait for the authorization, download the PDF and email it.
+- Issue the NFS-e of a monthly billing run, without waiting for each authorization.
 - When an NFS-e is issued, download the PDF and send it to Telegram.
+- When the city refuses an NFS-e, send the reason to Telegram.
 - An AI agent that finds invoices, looks up a CNPJ and issues an NFS-e only after a person approves it.
+
+## Skill for AI assistants
+
+This repository has an agent skill, `nfeio-n8n`. It teaches AI assistants (Claude Code, Cursor, Codex and others) to build n8n workflows with this package: node types, parameter names, safe issuing, ready workflows and a script that checks the workflow JSON.
+
+```bash
+npx skills add nfe/n8n-nodes-nfe
+```
+
+The skill is read from GitHub. It is not part of the npm package, and it does not install the node in n8n.
 
 ## Limitations
 
