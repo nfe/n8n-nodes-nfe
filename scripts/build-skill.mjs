@@ -20,9 +20,12 @@ const EXAMPLES_DIR = path.join(root, 'examples');
 /** Fields that n8n adds to the tool version of a node. */
 const TOOL_FIELDS = ['descriptionType', 'toolDescription'];
 
+/** Text without HTML tags: after splitting on < and >, the odd parts are the tags. */
 const plain = (text) =>
 	String(text ?? '')
-		.replace(/<[^>]+>/g, '')
+		.split(/[<>]/)
+		.filter((_part, index) => index % 2 === 0)
+		.join('')
 		.replace(/\s+/g, ' ')
 		.trim();
 
@@ -103,7 +106,7 @@ export function buildSchema(action, trigger, events) {
 	};
 }
 
-const cell = (text) => String(text).replace(/\|/g, '\\|');
+const cell = (text) => String(text).replace(/[\\|]/g, '\\$&');
 const code = (value) => `\`${value}\``;
 
 function typeOf(field) {
