@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.1] - 2026-12-28
+
+### Fixed
+
+- **Failed items now go to the error output.** With **On Error: Continue (using error output)**, items that failed (an invoice refused by the city, an invalid CPF or CNPJ, a missing permission) left through the success output, and the error output stayed empty. A workflow could handle a refused invoice as an issued one. In the error output, the item has the input fields plus `error` (what happened) and `message` (the reason and how to fix it).
+
+**Check your workflows** if a NFE.io node uses this setting. An If that looks for `error` in the success output no longer finds the failed items: connect the error output. The other settings of **On Error** do not change, and with **Continue** the item is still `{ error, description }`.
+
+### Added
+
+- An agent skill, `nfeio-n8n`, that teaches AI assistants to build workflows with this package: `npx skills add nfe/n8n-nodes-nfe`. It is read from GitHub and is not in the npm package.
+- Example workflows: a monthly billing run and an alert for refused invoices.
+
 ## [0.3.0] - 2026-12-24
 
 Support for the NFE.io API key v2 (`brs_`). Credentials with v1 keys do not change.

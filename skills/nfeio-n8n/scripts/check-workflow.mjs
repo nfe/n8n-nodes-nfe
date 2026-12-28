@@ -159,7 +159,7 @@ function checkAction(node, schema, report) {
 	if (node.onError === 'continueErrorOutput') {
 		report(
 			'WARN',
-			'Error output: with n8n-nodes-nfe up to 0.3.0, failed items leave through the success output. Use "onError": "continueRegularOutput" and test "error" or "flowStatus" in the next node.',
+			'The error output needs n8n-nodes-nfe 0.3.1 or later. In older versions failed items leave through the success output. When you do not know the version, use "onError": "continueRegularOutput" and test "flowStatus" in the next node.',
 		);
 	}
 }

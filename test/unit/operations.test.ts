@@ -1,15 +1,16 @@
-import type { IDataObject } from 'n8n-workflow';
-import { sleep } from 'n8n-workflow';
+import type { IDataObject, INode } from 'n8n-workflow';
+import { NodeOperationError, sleep } from 'n8n-workflow';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { toApiDate } from '../../nodes/Nfe/actions/serviceInvoice/getAll';
 import { Nfe } from '../../nodes/Nfe/Nfe.node';
 import nfeCodex from '../../nodes/Nfe/Nfe.node.json';
+import { failedItemJson } from '../../nodes/Nfe/transport/errors';
 import { NfeTrigger } from '../../nodes/NfeTrigger/NfeTrigger.node';
 import triggerCodex from '../../nodes/NfeTrigger/NfeTrigger.node.json';
 import packageJson from '../../package.json';
 import { company, COMPANY_ID, invoice, INVOICE_ID, invoicePage } from '../fixtures/api';
-import { executeContext, FakeApi } from '../helpers/context';
+import { type ContextOptions, executeContext, FakeApi } from '../helpers/context';
 
 const BASE = `https://api.nfe.io/v3/companies/${COMPANY_ID}/serviceinvoices`;
 const companyParam = { __rl: true, mode: 'list', value: COMPANY_ID };
@@ -27,7 +28,7 @@ function invoiceParams(operation: string, extra: IDataObject = {}): IDataObject 
 async function run(
 	params: IDataObject | IDataObject[],
 	api: FakeApi,
-	options: { continueOnFail?: boolean; credentials?: IDataObject } = {},
+	options: Pick<ContextOptions, 'continueOnFail' | 'onError' | 'credentials'> = {},
 ) {
 	const context = executeContext({ params, api, ...options });
 	return (await new Nfe().execute.call(context))[0];
@@ -350,6 +351,61 @@ describe('service invoice operations', () => {
 		expect(items.map((item) => item.pairedItem)).toEqual([{ item: 0 }, { item: 1 }, { item: 2 }]);
 		expect(items[1].json.error).toBe('The Invoice ID is not valid');
 		expect(items[2].json.id).toBe('good-3');
+	});
+
+	describe('On Error: Continue (using error output)', () => {
+		// How n8n decides that an item goes to the error output, by the keys of its JSON.
+		const n8nRules: Record<string, (json: IDataObject) => boolean> = {
+			'n8n 1.x and 2.11': (json) => {
+				const keys = Object.keys(json);
+				return (
+					Boolean(json.error) && (keys.length === 1 || (keys.length === 2 && Boolean(json.message)))
+				);
+			},
+			'n8n 2.43': (json) =>
+				Boolean(json.error) &&
+				Object.keys(json).every((key) => ['error', 'message', 'details'].includes(key)),
+		};
+		const failed = async (onError: ContextOptions['onError']) => {
+			const api = new FakeApi().on('GET', `${BASE}/good-1`, { body: invoice({ id: 'good-1' }) });
+			return await run(
+				[
+					invoiceParams('get', { invoiceId: 'good-1' }),
+					invoiceParams('get', { invoiceId: 'bad/2' }),
+				],
+				api,
+				{ continueOnFail: true, onError },
+			);
+		};
+
+		it.each(Object.entries(n8nRules))('%s sends only the failed item there', async (_n8n, rule) => {
+			const items = await failed('continueErrorOutput');
+			expect(items.map(({ json }) => rule(json))).toEqual([false, true]);
+		});
+
+		it('keeps the title and the reason, and lets n8n keep the JSON', async () => {
+			const [, item] = await failed('continueErrorOutput');
+			expect(item.json).toEqual({
+				error: 'The Invoice ID is not valid',
+				message: expect.stringContaining('letters, digits'),
+			});
+			// n8n replaces the JSON by the title alone when the item has `error`.
+			expect(item.error).toBeUndefined();
+		});
+
+		it('does not change the item of the regular output', async () => {
+			const [, item] = await failed('continueRegularOutput');
+			expect(item.json).toEqual({
+				error: 'The Invoice ID is not valid',
+				description: expect.stringContaining('letters, digits'),
+			});
+		});
+
+		it('leaves the message out when the error has no description', () => {
+			const error = new NodeOperationError({ name: 'n' } as INode, 'Title');
+			expect(failedItemJson(error, 'continueErrorOutput')).toEqual({ error: 'Title' });
+			expect(failedItemJson(error, undefined)).toEqual({ error: 'Title', description: null });
+		});
 	});
 
 	it('rejects an unknown operation', async () => {

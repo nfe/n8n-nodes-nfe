@@ -13,7 +13,7 @@ import { buildIssueBody } from './actions/serviceInvoice/issue';
 import type { OperationHandler } from './actions/types';
 import { getCompanies } from './methods/listSearch';
 import { getCompanyId } from './shared/company';
-import { toNodeError } from './transport/errors';
+import { failedItemJson, toNodeError } from './transport/errors';
 
 const ROUTES: Record<string, Record<string, OperationHandler>> = {
 	serviceInvoice: serviceInvoice.operations,
@@ -65,10 +65,14 @@ export class Nfe implements INodeType {
 		// and the taxes it was configured with. Stop before any request, whatever Continue On Fail.
 		const node = this.getNode();
 		if (node.typeVersion < 2) {
-			throw new NodeOperationError(node, 'This node was created with version 0.1 of n8n-nodes-nfe', {
-				description:
-					'Version 0.2 changed every field of the NFE.io node, so this node did not run and nothing was sent to NFE.io. Add a new NFE.io node, fill in its fields and remove this one. See "Migrating from 0.1" in the package README.',
-			});
+			throw new NodeOperationError(
+				node,
+				'This node was created with version 0.1 of n8n-nodes-nfe',
+				{
+					description:
+						'Version 0.2 changed every field of the NFE.io node, so this node did not run and nothing was sent to NFE.io. Add a new NFE.io node, fill in its fields and remove this one. See "Migrating from 0.1" in the package README.',
+				},
+			);
 		}
 
 		const items = this.getInputData();
@@ -109,7 +113,7 @@ export class Nfe implements INodeType {
 				if (this.continueOnFail()) {
 					const nodeError = toNodeError(this.getNode(), error, itemIndex);
 					returnData.push({
-						json: { error: nodeError.message, description: nodeError.description ?? null },
+						json: failedItemJson(nodeError, node.onError),
 						pairedItem: { item: itemIndex },
 					});
 					continue;

@@ -291,3 +291,20 @@ export function toNodeError(
 	}
 	return new NodeOperationError(node, error as Error, { itemIndex });
 }
+
+/**
+ * JSON of an item that failed with "Continue On Fail".
+ *
+ * With "Continue (using error output)" n8n chooses the output by the keys of the JSON: `error`
+ * alone or `error` with `message`. Any other key, such as `description`, sends the item to the
+ * success output. Setting `error` on the item is not an option: n8n then replaces the JSON with the
+ * error title and the reason of the city is lost.
+ */
+export function failedItemJson(
+	error: NodeApiError | NodeOperationError,
+	onError: INode['onError'],
+): IDataObject {
+	const { message: title, description } = error;
+	if (onError !== 'continueErrorOutput') return { error: title, description: description ?? null };
+	return description ? { error: title, message: description } : { error: title };
+}

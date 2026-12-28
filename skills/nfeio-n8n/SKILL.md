@@ -5,7 +5,7 @@ description: "Build, review and fix n8n workflows that use the NFE.io nodes (npm
 
 # NFE.io nodes for n8n
 
-The package `n8n-nodes-nfe` adds an action node (**NFE.io**) and a trigger (**NFE.io Trigger**) to n8n. This skill was written for version 0.3.0.
+The package `n8n-nodes-nfe` adds an action node (**NFE.io**) and a trigger (**NFE.io Trigger**) to n8n. This skill was written for version 0.3.1.
 
 Two things make this package different from most nodes:
 
@@ -109,7 +109,9 @@ The city authorizes the invoice after NFE.io accepts it, in seconds or minutes. 
 
 Put an If on `{{ $json.flowStatus }}` equal to `Issued` before anything that needs an authorized invoice. `status` is not enough: it can read `Issued` before the PDF is ready.
 
-**Failed items:** use `"onError": "continueRegularOutput"` when one bad item must not stop the others. Each failed item becomes `{ "error": "...", "description": "..." }`, which the same If sends to the false branch. Do not use `continueErrorOutput` with version 0.3.0 or earlier: failed items leave through the success output and the error output stays empty.
+**Failed items:** use `"onError": "continueRegularOutput"` when one bad item must not stop the others. Each failed item becomes `{ "error": "...", "description": "..." }`, which the same If sends to the false branch.
+
+`continueErrorOutput` sends them to a second output instead, with the input fields plus `error` and `message` (the reason). It needs version 0.3.1 or later: in older versions failed items leave through the success output, as if they had worked. When you do not know the installed version, use `continueRegularOutput`.
 
 The output is **Simplified** by default: `id`, `externalId`, `number`, `status`, `flowStatus`, `flowMessage`, `issuedOn`, `servicesAmount`, `borrowerName`, `borrowerFederalTaxNumber`. For other fields use `"output": "raw"`, or `"output": "selected"` with `"fields": "number,borrower.email"`.
 
