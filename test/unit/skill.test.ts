@@ -161,7 +161,11 @@ describe('agent skill: check-workflow', () => {
 		['rate', issueNode({ issTaxes: { issRate: 2 } }), 'WARN "issRate" is a fraction'],
 		['no External ID', issueNode({ additionalFields: {} }), 'WARN Issue has no'],
 		['no wait', issueNode({ waitForAuthorization: false }), 'WARN "waitForAuthorization" is false'],
-		['error output', issueNode({}, { onError: 'continueErrorOutput' }), 'WARN Error output'],
+		[
+			'error output',
+			issueNode({}, { onError: 'continueErrorOutput' }),
+			'WARN The error output needs',
+		],
 		['credential', issueNode({}, { credentials: undefined }), 'WARN No "nfeApi" credential'],
 		['key', issueNode({ description: 'brs_abcdefgh1234' }), 'ERROR There is an NFE.io API key'],
 	])('reports: %s', (_name, node, expected) => {

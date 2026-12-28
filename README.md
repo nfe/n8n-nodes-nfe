@@ -175,7 +175,13 @@ See [`examples/ai-agent-invoice-assistant.json`](examples/ai-agent-invoice-assis
 
 ### Errors
 
-Messages say what happened and how to fix it, and include the NFE.io **Request ID** (`x-request-id`) to share with NFE.io support. With **Continue On Fail**, each failed item becomes an output item with the error, and the other items go on.
+Messages say what happened and how to fix it, and include the NFE.io **Request ID** (`x-request-id`) to share with NFE.io support. The **On Error** setting of the node decides what happens to the other items:
+
+| On Error | A failed item |
+|---|---|
+| **Stop Workflow** (default) | Stops the workflow |
+| **Continue** | Leaves with the other items, as `{ "error": "...", "description": "..." }`. Check it in the next node, for example with an If on `flowStatus` equal to `Issued` |
+| **Continue (using error output)** | Leaves through the error output, with the input fields plus `error` (what happened) and `message` (the reason and how to fix it). Needs version 0.3.1: before it, failed items left through the success output |
 
 ## NFE.io Trigger node
 

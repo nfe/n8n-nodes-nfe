@@ -141,6 +141,8 @@ export interface ContextOptions {
 	api?: FakeApi;
 	items?: number;
 	continueOnFail?: boolean;
+	/** "On Error" setting saved in the node. */
+	onError?: INode['onError'];
 	credentials?: IDataObject;
 	executionId?: string;
 	/** `$thisRunIndex` of the node (0 on the first run, 1 on the second loop round...). */
@@ -171,7 +173,11 @@ export function executeContext(options: ContextOptions): IExecuteFunctions {
 	const count = options.items ?? (perItem ? (options.params as IDataObject[]).length : 1);
 	const paramsFor = (index: number) =>
 		perItem ? (options.params as IDataObject[])[index] : (options.params as IDataObject);
-	const node = { ...TEST_NODE, typeVersion: options.typeVersion ?? TEST_NODE.typeVersion };
+	const node = {
+		...TEST_NODE,
+		typeVersion: options.typeVersion ?? TEST_NODE.typeVersion,
+		onError: options.onError,
+	};
 	const context = {
 		getNode: () => node,
 		getInputData: () => Array.from({ length: count }, () => ({ json: {} })),
