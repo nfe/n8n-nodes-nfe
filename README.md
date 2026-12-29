@@ -1,5 +1,6 @@
 # n8n-nodes-nfe
 
+[![n8n verified community node](https://img.shields.io/badge/n8n-verified%20community%20node-EA4B71?logo=n8n&logoColor=white)](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes)
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-nfe?logo=npm&label=npm)](https://www.npmjs.com/package/n8n-nodes-nfe)
 [![npm downloads per month](https://img.shields.io/npm/dm/n8n-nodes-nfe)](https://www.npmjs.com/package/n8n-nodes-nfe)
 [![CI](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml?query=branch%3Amain)
