@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.2] - 2026-12-29
+
+Changes requested by the n8n verification review. Workflows and credentials do not change.
+
+### Fixed
+
+- The codex files identify each node by its full type (`n8n-nodes-nfe.nfe` and `n8n-nodes-nfe.nfeTrigger`).
+- When the **NFE.io Trigger** cannot load the event types and uses the list shipped with the package, it now writes the reason to the n8n log.
+
+### Changed
+
+- The compiled files keep the comments of the source code.
+
 ## [0.3.1] - 2026-12-28
 
 ### Fixed
