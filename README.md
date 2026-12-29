@@ -1,5 +1,10 @@
 # n8n-nodes-nfe
 
+[![npm version](https://img.shields.io/npm/v/n8n-nodes-nfe?logo=npm&label=npm)](https://www.npmjs.com/package/n8n-nodes-nfe)
+[![npm downloads per month](https://img.shields.io/npm/dm/n8n-nodes-nfe)](https://www.npmjs.com/package/n8n-nodes-nfe)
+[![CI](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml?query=branch%3Amain)
+[![Agent skill: nfeio-n8n](https://img.shields.io/badge/agent%20skill-nfeio--n8n-7AEA53)](https://github.com/nfe/n8n-nodes-nfe#skill-for-ai-assistants)
+
 [n8n](https://n8n.io/) community nodes for [NFE.io](https://nfe.io/): issue and manage Brazilian service invoices (NFS-e) with the tax reform fields (IBS/CBS), start workflows from NFE.io webhook events and look up CNPJ and postal codes (CEP).
 
 | Node | What it does |
