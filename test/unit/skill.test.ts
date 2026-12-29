@@ -226,6 +226,23 @@ describe('agent skill: check-workflow', () => {
 		);
 	});
 
+	it('reports an approval message that hides the values', () => {
+		const review = (message: string) => ({
+			name: 'Review',
+			type: '@n8n/n8n-nodes-langchain.chatHitlTool',
+			typeVersion: 1.3,
+			parameters: { message },
+		});
+		const tool = issueNode({}, { type: 'n8n-nodes-nfe.nfeTool' });
+		const connections = { Issue: { ai_tool: [[{ node: 'Review', type: 'ai_tool', index: 0 }]] } };
+		expect(messages(tool, connections, [review('=Issue? {{ $tool.parameters }}')])[0]).toContain(
+			'[object Object]',
+		);
+		expect(
+			messages(tool, connections, [review('=Issue R$ {{ $tool.parameters.amount }}?')]),
+		).toEqual([]);
+	});
+
 	it('warns when the model chooses a fiscal value', () => {
 		const tool = issueNode(
 			{ cityServiceCode: "={{ $fromAI('code', 'Service code', 'string') }}" },

@@ -1,35 +1,115 @@
 {
-  "name": "NFE.io: issue the NFS-e of a monthly billing run",
+  "name": "Issue monthly Brazilian service invoices (NFS-e) from Google Sheets and track the result",
   "nodes": [
     {
       "parameters": {
-        "content": "## Issue the NFS-e of a monthly billing run\n\n1. Create an **NFE.io API** credential named `NFE.io account`.\n2. Replace **Bills of the Month (sample)** with your source (database, spreadsheet, billing system) and send one item per bill to **Issue NFS-e**.\n3. Set the time in **Every Month**.\n\nEvery run issues real invoices. Use a test company first.\n\nThe External ID is `<contract>-<billing month>`: running the same month again returns the invoices that already exist.",
-        "height": 340,
-        "width": 460
+        "content": "### How it works\nFor companies in Brazil that bill the same customers every month. On day 1, this workflow reads the bills of the month in Google Sheets and issues one service invoice (NFS-e) per row with [NFE.io](https://nfe.io). When the city answers, the same workflow writes the invoice number or the refusal reason in the row and emails refusals to finance.\n\nOnly rows with an empty status are issued. The External ID uses the contract and the month, so a second run does not issue an invoice twice.\n\n### Setup\nWorks on **self-hosted n8n** only: it uses the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later. [Install it](https://docs.n8n.io/integrations/community-nodes/installation-and-management) in **Settings > Community Nodes** before the import. Tested with n8n 2.43.7. \n1. Create a sheet with these columns: `contract_id`, `billing_month`, `customer_name`, `customer_tax_number`, `customer_email`, `description`, `amount`, `revision`, `status`, `external_id`, `invoice_id`, `invoice_number`, `message`.\n2. Format `billing_month` as plain text (`2026-12`) and `amount` as a number.\n3. Create the **NFE.io API** credential with a `brs_` key that can issue and read NFS-e and manage webhooks.\n4. Connect **Google Sheets** and **Gmail**.\n5. Fill in **Settings** and the company in **NFE.io Trigger**.\n6. Try one row with a test company, then activate. n8n needs a public HTTPS address.\n\n[Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/issue-nfse-monthly-billing.png).\n\n### Customization\nA row that stays in `sending` for a day needs a check in NFE.io.",
+        "height": 670,
+        "width": 520
       },
-      "id": "029f03fd-364e-5cb8-8a3a-e91c51002785",
-      "name": "Sticky Note",
+      "id": "90c9c376-1fcc-59e8-a5f6-8c57da2165dc",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -100,
-        -420
+        -640,
+        -330
       ]
     },
     {
       "parameters": {
-        "content": "### The result comes later\n\n**Wait for Authorization** is off, so hundreds of invoices do not hold the execution. Accepted here means *received by NFE.io*. Follow the authorization and the refusals in workflows that start from the **NFE.io Trigger**.",
-        "height": 200,
-        "width": 380,
-        "color": 3
+        "content": "## Start and choose the path\nThe schedule issues the bills. An NFE.io event brings the answer of the city.",
+        "height": 506,
+        "width": 676,
+        "color": 7
       },
-      "id": "f5effa42-53fe-58b3-a845-eccedf1cc50d",
-      "name": "Sticky Note1",
+      "id": "794c9f0e-0812-5b2f-ba81-5dc3690f207f",
+      "name": "Start and choose the path",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        660,
-        220
+        -60,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Choose the bills\nKeeps the rows of the month with an empty status and checks the required data.",
+        "height": 396,
+        "width": 876,
+        "color": 7
+      },
+      "id": "342efa22-8d3f-5233-af97-8037c7be0e47",
+      "name": "Choose the bills",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Issue without waiting\nMarks the row before issuing, so the answer of the city always finds it.",
+        "height": 396,
+        "width": 726,
+        "color": 7
+      },
+      "id": "4577549e-a3e4-5ac3-8af6-4227d3257380",
+      "name": "Issue without waiting",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1720,
+        -230
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Rows to fix\nWrites in the row what is missing or why NFE.io did not accept it.",
+        "height": 306,
+        "width": 806,
+        "color": 7
+      },
+      "id": "5d90af33-b77d-5512-b354-3777ae69ed54",
+      "name": "Rows to fix",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1620,
+        340
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Save the answer of the city\nWrites the number or the reason in the row.\nFinance gets an email for each refusal.",
+        "height": 306,
+        "width": 1356,
+        "color": 7
+      },
+      "id": "5c4f552a-f280-5c86-9418-40d121147301",
+      "name": "Save the answer of the city",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        720,
+        760
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Real invoices\nUse a test company first.",
+        "height": 246,
+        "width": 206,
+        "color": 3
+      },
+      "id": "db100a5d-778b-59a2-bcc8-e20c97f74715",
+      "name": "Real invoices warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1975,
+        -100
       ]
     },
     {
@@ -44,44 +124,393 @@
           ]
         }
       },
-      "id": "fee54ecf-9b85-5ae6-974e-e4f50d50bac4",
+      "id": "e09c6f7d-8ab3-531f-9676-f1368c688b8a",
       "name": "Every Month",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.2,
       "position": [
         0,
-        0
+        -90
       ]
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "{\n  \"companyId\": \"your-nfe-company-id\",\n  \"billingMonth\": \"2026-12\",\n  \"bills\": [\n    {\n      \"contractId\": \"C-001\",\n      \"description\": \"Support plan, December 2026\",\n      \"amount\": 150.0,\n      \"cityServiceCode\": \"your-city-service-code\",\n      \"customer\": {\n        \"name\": \"Maria Example\",\n        \"taxNumber\": \"123.456.789-09\",\n        \"email\": \"maria@example.com\"\n      }\n    },\n    {\n      \"contractId\": \"C-002\",\n      \"description\": \"Hosting plan, December 2026\",\n      \"amount\": 320.5,\n      \"cityServiceCode\": \"your-city-service-code\",\n      \"customer\": {\n        \"name\": \"Empresa Exemplo Ltda\",\n        \"taxNumber\": \"00.623.904/0001-73\",\n        \"email\": \"financeiro@example.com\"\n      }\n    }\n  ]\n}\n",
+        "events": [
+          "service_invoice.issued_successfully",
+          "service_invoice.issued_failed",
+          "service_invoice.issued_error"
+        ],
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "your-nfe-company-id"
+        }
+      },
+      "id": "9f5ceee6-9f0e-51cc-aedb-db1e09969e4b",
+      "name": "NFE.io Trigger",
+      "type": "n8n-nodes-nfe.nfeTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        110
+      ],
+      "webhookId": "929845b7-e8ed-5c5d-8f99-b0037afbd71f",
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1025df2c-3028-5f69-aad0-b64569074cb6",
+              "name": "companyId",
+              "value": "your-nfe-company-id",
+              "type": "string"
+            },
+            {
+              "id": "adc80643-efc1-5ab4-8f0d-2f95065807e1",
+              "name": "cityServiceCode",
+              "value": "your-city-service-code",
+              "type": "string"
+            },
+            {
+              "id": "0512011c-0366-5885-bbf9-5c55fd6db036",
+              "name": "spreadsheetUrl",
+              "value": "https://docs.google.com/spreadsheets/d/your-spreadsheet-id/edit",
+              "type": "string"
+            },
+            {
+              "id": "5fff593d-656b-5985-b7c5-2d06bc189033",
+              "name": "sheetName",
+              "value": "Bills",
+              "type": "string"
+            },
+            {
+              "id": "0b45fa47-1aee-5eb9-98c5-bd253a5bf965",
+              "name": "billingMonth",
+              "value": "={{ $now.toFormat('yyyy-MM') }}",
+              "type": "string"
+            },
+            {
+              "id": "5b9011c8-204b-5348-a241-0d63fc02d65a",
+              "name": "financeEmail",
+              "value": "finance@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
         "options": {}
       },
-      "id": "faade86b-2deb-5e6a-ac2d-eca0d9bfe994",
-      "name": "Bills of the Month (sample)",
+      "id": "8f337f3e-593f-5e7c-8ad7-ed57e415af63",
+      "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        220,
+        240,
         0
       ]
     },
     {
       "parameters": {
-        "fieldToSplitOut": "bills",
-        "include": "allOtherFields",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3e983e8a-0dd4-5885-8e62-d1ec378f3b3a",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
         "options": {}
       },
-      "id": "f68395dc-b802-5b58-8894-1767359cfb6b",
-      "name": "One Item per Bill",
-      "type": "n8n-nodes-base.splitOut",
-      "typeVersion": 1,
+      "id": "c6df2d57-337c-5456-8c5d-39f14da313a3",
+      "name": "Is It an NFE.io Event?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        440,
+        460,
         0
       ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.sheetName }}"
+        },
+        "filtersUI": {},
+        "options": {}
+      },
+      "id": "fd4570b1-77a4-541f-a8db-a3b52b8f24fe",
+      "name": "Read Bills",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        780,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "44286df4-61f8-5885-af1a-64e44773f7a3",
+              "leftValue": "={{ String($json.billing_month) }}",
+              "rightValue": "={{ $('Settings').first().json.billingMonth }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "cab42e75-fab4-5761-a640-9ba87c23ef2f",
+              "leftValue": "={{ $json.status ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "74db71ed-9057-554e-b255-b10cfad5a087",
+      "name": "Keep Bills to Issue",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5d25f126-c7bc-5f19-8480-d1bc620bc3fd",
+              "name": "amount",
+              "value": "={{ Number($json.amount) || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "4a237790-d5cc-55eb-bb99-3c970e88425e",
+              "name": "external_id",
+              "value": "={{ 'bill-' + $json.contract_id + '-' + $json.billing_month + ($json.revision ? '-r' + $json.revision : '') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "125b2e62-01ba-5f12-a0e3-16cf347662d8",
+      "name": "Prepare Bill",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "47114417-1585-507a-963b-7b58aafcfe44",
+              "leftValue": "={{ String($json.contract_id ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "c6245860-4f5d-57e4-88e8-75f398366a4d",
+              "leftValue": "={{ String($json.customer_name ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "77c339e5-8764-5376-b9e1-1f70148d5953",
+              "leftValue": "={{ String($json.customer_tax_number ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "ea364585-5683-57aa-9aae-f076d47faf89",
+              "leftValue": "={{ String($json.description ?? '') }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "1e2903ee-22ee-5b30-80d1-9646f4f3971e",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "8364ccbc-8344-54f7-b8f1-ee4fdb73b429",
+      "name": "Bill Has Required Data?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.sheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "status": "sending",
+            "external_id": "={{ $json.external_id }}",
+            "message": ""
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "98e38bff-1be7-5cea-a4a9-96b4504fbc5b",
+      "name": "Mark as Sending",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1780,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
     },
     {
       "parameters": {
@@ -90,31 +519,31 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ $json.companyId }}"
+          "value": "={{ $('Settings').first().json.companyId }}"
         },
-        "cityServiceCode": "={{ $json.bills.cityServiceCode }}",
-        "description": "={{ $json.bills.description }}",
-        "servicesAmount": "={{ $json.bills.amount }}",
+        "cityServiceCode": "={{ $('Settings').first().json.cityServiceCode }}",
+        "description": "={{ $('Prepare Bill').item.json.description }}",
+        "servicesAmount": "={{ $('Prepare Bill').item.json.amount }}",
         "borrowerInput": "fields",
-        "borrowerName": "={{ $json.bills.customer.name }}",
-        "borrowerFederalTaxNumber": "={{ $json.bills.customer.taxNumber }}",
+        "borrowerName": "={{ $('Prepare Bill').item.json.customer_name }}",
+        "borrowerFederalTaxNumber": "={{ $('Prepare Bill').item.json.customer_tax_number }}",
         "borrowerDetails": {
-          "email": "={{ $json.bills.customer.email }}"
+          "email": "={{ $('Prepare Bill').item.json.customer_email }}"
         },
         "additionalFields": {
-          "externalId": "={{ $json.bills.contractId + '-' + $json.billingMonth }}"
+          "externalId": "={{ $('Prepare Bill').item.json.external_id }}"
         },
         "waitForAuthorization": false
       },
-      "id": "5d5d559a-498b-57aa-9249-ed75a4ad7215",
+      "id": "3e58fecf-70b1-5b44-a0b8-579ca21c473b",
       "name": "Issue NFS-e",
       "type": "n8n-nodes-nfe.nfe",
       "typeVersion": 2,
       "position": [
-        660,
+        2030,
         0
       ],
-      "onError": "continueRegularOutput",
+      "onError": "continueErrorOutput",
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
@@ -127,63 +556,413 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict",
+            "typeValidation": "loose",
             "version": 2
           },
           "conditions": [
             {
-              "id": "0598328f-e34d-5849-9b36-e5af99b0a010",
-              "leftValue": "={{ $json.id }}",
+              "id": "75838d53-a243-5f78-9b17-9ac46be84952",
+              "leftValue": "={{ $json.alreadyExisted }}",
               "rightValue": "",
               "operator": {
-                "type": "string",
-                "operation": "exists",
+                "type": "boolean",
+                "operation": "true",
                 "singleValue": true
               }
             }
           ],
           "combinator": "and"
         },
+        "looseTypeValidation": true,
         "options": {}
       },
-      "id": "a3cc2993-1bd4-5db1-b3fc-ad22bd7b682d",
-      "name": "Accepted by NFE.io?",
+      "id": "337d9a45-1f82-5947-944a-7b0c8cd760cf",
+      "name": "Invoice Already Existed?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        880,
+        2290,
         0
       ]
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={{ { externalId: $json.externalId, invoiceId: $json.id, flowStatus: $json.flowStatus, alreadyExisted: $json.alreadyExisted } }}",
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.sheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $json.row_number }}",
+            "status": "incomplete",
+            "message": "Fill in the contract, customer, CPF or CNPJ, description and amount, then clear the status."
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
         "options": {}
       },
-      "id": "8bcca7a1-c4cc-5ab9-ab33-609601018708",
-      "name": "Accepted",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "0f4a62a7-9256-506f-af7c-381209ec9c16",
+      "name": "Mark as Incomplete",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
       "position": [
-        1120,
-        -100
+        1680,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.sheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "row_number": "={{ $('Prepare Bill').item.json.row_number }}",
+            "status": "not accepted",
+            "message": "={{ $json.error }}. {{ $json.message ?? '' }}"
+          },
+          "matchingColumns": [
+            "row_number"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "5b7051d8-d780-5c1f-8015-76c3b96fd751",
+      "name": "Mark as Not Accepted",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2270,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.deliveryId }}",
+        "options": {}
+      },
+      "id": "4c0eb83d-5557-5ffe-8140-4d2284e0fa1e",
+      "name": "Skip Repeated Deliveries",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        780,
+        900
       ]
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "={{ { contractId: $('One Item per Bill').item.json.bills.contractId, error: $json.error, description: $json.description } }}",
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e25038d3-c725-588a-b765-54118d696943",
+              "leftValue": "={{ $json.payload.externalId ?? '' }}",
+              "rightValue": "bill-",
+              "operator": {
+                "type": "string",
+                "operation": "startsWith"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
         "options": {}
       },
-      "id": "a0cdcc52-5323-54bf-9dc0-52ce3caf9f92",
-      "name": "Not Accepted",
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "id": "9b2ad3ae-28ca-5f2c-bc74-9622a12a9771",
+      "name": "Invoice Comes from This Sheet?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
       "position": [
-        1120,
-        100
+        1000,
+        900
       ]
+    },
+    {
+      "parameters": {
+        "resource": "serviceInvoice",
+        "operation": "get",
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $('Settings').first().json.companyId }}"
+        },
+        "invoiceId": "={{ $json.payload?.id ?? $json.id }}"
+      },
+      "id": "463b2b3a-995a-58fb-af5d-2e4c13c99411",
+      "name": "Get Invoice",
+      "type": "n8n-nodes-nfe.nfe",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        900
+      ],
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "={{ $('Settings').first().json.spreadsheetUrl }}"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Settings').first().json.sheetName }}"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "external_id": "={{ $json.externalId }}",
+            "status": "={{ { Issued: 'issued', IssueFailed: 'refused' }[$json.flowStatus] ?? 'sending' }}",
+            "invoice_id": "={{ $json.id }}",
+            "invoice_number": "={{ $json.number ?? '' }}",
+            "message": "={{ $json.flowMessage ?? '' }}"
+          },
+          "matchingColumns": [
+            "external_id"
+          ],
+          "schema": [
+            {
+              "id": "external_id",
+              "displayName": "external_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_id",
+              "displayName": "invoice_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "invoice_number",
+              "displayName": "invoice_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "67adaf4f-9707-5456-904d-a4cb265f6042",
+      "name": "Save Result in the Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1460,
+        900
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d64feca5-7919-5135-a026-3ee88914e513",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "refused",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "202de7bb-955f-55d0-a2be-0e4a59533828",
+      "name": "Invoice Was Refused?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1680,
+        900
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Settings').first().json.financeEmail }}",
+        "subject": "=NFS-e refused by the city: {{ $json.external_id }}",
+        "emailType": "text",
+        "message": "=The city refused the invoice {{ $json.external_id }}.\n\nReason: {{ $json.message }}\n\nFix the row in the spreadsheet, add 1 to the column revision and clear the status. The next run issues it again.",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "ef60f82e-4b2f-5da4-8d06-c06bc19603f7",
+      "name": "Warn Finance Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1920,
+        900
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
     }
   ],
   "connections": {
@@ -191,25 +970,116 @@
       "main": [
         [
           {
-            "node": "Bills of the Month (sample)",
+            "node": "Settings",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Bills of the Month (sample)": {
+    "NFE.io Trigger": {
       "main": [
         [
           {
-            "node": "One Item per Bill",
+            "node": "Settings",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "One Item per Bill": {
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Is It an NFE.io Event?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is It an NFE.io Event?": {
+      "main": [
+        [
+          {
+            "node": "Skip Repeated Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Read Bills",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Repeated Deliveries": {
+      "main": [
+        [
+          {
+            "node": "Invoice Comes from This Sheet?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Bills": {
+      "main": [
+        [
+          {
+            "node": "Keep Bills to Issue",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Bills to Issue": {
+      "main": [
+        [
+          {
+            "node": "Prepare Bill",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Bill": {
+      "main": [
+        [
+          {
+            "node": "Bill Has Required Data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bill Has Required Data?": {
+      "main": [
+        [
+          {
+            "node": "Mark as Sending",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Mark as Incomplete",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Mark as Sending": {
       "main": [
         [
           {
@@ -224,25 +1094,69 @@
       "main": [
         [
           {
-            "node": "Accepted by NFE.io?",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Accepted by NFE.io?": {
-      "main": [
-        [
-          {
-            "node": "Accepted",
+            "node": "Invoice Already Existed?",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Not Accepted",
+            "node": "Mark as Not Accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice Already Existed?": {
+      "main": [
+        [
+          {
+            "node": "Get Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice Comes from This Sheet?": {
+      "main": [
+        [
+          {
+            "node": "Get Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Invoice": {
+      "main": [
+        [
+          {
+            "node": "Save Result in the Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Result in the Sheet": {
+      "main": [
+        [
+          {
+            "node": "Invoice Was Refused?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Invoice Was Refused?": {
+      "main": [
+        [
+          {
+            "node": "Warn Finance Team",
             "type": "main",
             "index": 0
           }

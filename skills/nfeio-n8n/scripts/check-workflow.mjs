@@ -219,6 +219,14 @@ function checkToolUse(workflow, node, schema, report) {
 	if (node.type === toolType && targetsOf(workflow, node.name, 'main').length > 0) {
 		report('ERROR', `Outside an AI Agent use the type ${actionType}.`);
 	}
+	for (const next of targetsOf(workflow, node.name, 'ai_tool')) {
+		if (/\{\{\s*\$tool\.parameters\s*\}\}/.test(next.parameters?.message ?? '')) {
+			report(
+				'ERROR',
+				`"${next.name}" shows "[object Object]" to the person who approves. Write each value, for example {{ $tool.parameters.amount }}.`,
+			);
+		}
+	}
 	for (const name of FISCAL_FIELDS) {
 		if (JSON.stringify(node.parameters?.[name] ?? '').includes('$fromAI')) {
 			report('WARN', `The model chooses "${name}". Write the value in the tool instead.`);

@@ -1,25 +1,49 @@
 # Example workflows
 
-Workflows you can import into n8n to try the NFE.io nodes. They need the `n8n-nodes-nfe` package installed (see the [main README](../README.md#installation)).
+Workflows you can import into n8n to use the NFE.io nodes. They need n8n self-hosted with the `n8n-nodes-nfe` package, version 0.3.1 or later (see the [main README](../README.md#installation)).
 
 To import one: download the JSON file, then in n8n open **Workflows > Create workflow**, open the **...** menu and choose **Import from File** (or copy the file content and paste it on the canvas).
 
-Credentials are referenced by name only. After the import, open each node with a credential warning and select or create the credential. Values such as `your-nfe-company-id` are placeholders: replace them before running.
+Each workflow has its instructions on the canvas, in the yellow note. Credentials are referenced by name only: after the import, open each node with a credential warning and select or create the credential. The values to replace are in the **Settings** node, and in **NFE.io Trigger** when the workflow has one.
 
-| File | What it does | Nodes besides NFE.io |
+| File | What it does | Accounts besides NFE.io |
 |---|---|---|
-| [`issue-nfse-from-paid-order.json`](issue-nfse-from-paid-order.json) | Issues an NFS-e with the tax reform group (IBS/CBS) for a paid order, waits for the city to authorize it, downloads the PDF and emails it to the customer | Manual Trigger, Edit Fields, If, Gmail |
-| [`issue-nfse-monthly-billing.json`](issue-nfse-monthly-billing.json) | Issues one NFS-e per bill of the month without waiting for the city, and separates the bills that NFE.io did not accept | Schedule Trigger, Edit Fields, Split Out, If |
-| [`send-pdf-when-invoice-issued.json`](send-pdf-when-invoice-issued.json) | Starts when NFE.io reports an issued NFS-e, downloads the PDF and sends it to a Telegram chat | Telegram |
-| [`warn-when-invoice-refused.json`](warn-when-invoice-refused.json) | Starts when the city refuses an NFS-e, skips repeated deliveries, reads the reason and sends it to a Telegram chat | Remove Duplicates, Telegram |
-| [`ai-agent-invoice-assistant.json`](ai-agent-invoice-assistant.json) | A chat agent that finds invoices, looks up a CNPJ and issues an NFS-e only after a person approves the call in the chat | Chat Trigger, AI Agent, OpenAI Chat Model, Simple Memory, Chat (human review), Respond to Chat |
+| [`issue-nfse-from-paid-order.json`](issue-nfse-from-paid-order.json) | Receives a paid order by webhook, issues an NFS-e with the tax reform group (IBS/CBS), waits for the city and emails the PDF to the customer. Missing data, a refusal or a delay goes to the finance team | Gmail |
+| [`issue-nfse-monthly-billing.json`](issue-nfse-monthly-billing.json) | Issues one NFS-e per row of a Google Sheet every month, and writes the invoice number or the refusal reason in the row when the city answers | Google Sheets, Gmail |
+| [`follow-up-issued-and-refused-nfse.json`](follow-up-issued-and-refused-nfse.json) | Follows every NFS-e of the company, from any system: emails the PDF of the authorized ones to the customer and reports refusals and delivery failures on Telegram | Gmail, Telegram |
+| [`ai-agent-invoice-assistant.json`](ai-agent-invoice-assistant.json) | A chat agent that finds invoices, looks up a CNPJ and issues an NFS-e only after a person approves the values in the chat | OpenAI |
 
 ## Before you run them
 
 - **Issuing is real.** Every successful run of the Issue operation sends a fiscal document to the city. Start with a test company of your NFE.io account.
-- **Issue NFS-e for a paid order**: edit the **Paid Order (sample)** node. It holds the company ID, the service codes of your company (`cityServiceCode`, `federalServiceCode`, `nbsCode`) and the tax reform codes (`operationIndicator`, `classCode`). The sample uses item 01.01 of LC 116 with NBS `1.1502.10.00`, operation indicator `100301` and classification `000001`; ask your accountant which codes apply to your service. Indicator `100301` needs the customer address with the IBGE city code, which is why the sample fills it in. The External ID is `order-<order id>`, so running the same order again returns the invoice that already exists instead of issuing a second one.
-- **Issue the NFS-e of a monthly billing run**: replace **Bills of the Month (sample)** with your source. The External ID is `<contract>-<billing month>`, so running the same month again returns the invoices that already exist. Accepted means received by NFE.io: the authorization or the refusal arrives later, in the NFE.io Trigger.
-- **Send the PDF when an NFS-e is issued** and **warn the team when the city refuses an NFS-e**: n8n must be reachable over public HTTPS, because NFE.io calls the webhook URL when the trigger registers it. Choose your company in the trigger to ignore events of other companies of the account.
-- **AI agent**: the model is yours. The workflow wires an OpenAI chat model as an example; connect any chat model and its credential, and you pay for its use. NFE.io does not provide the model. The Issue tool goes through **Ask for Approval** (Chat human review), so the agent cannot issue an invoice without a person approving it in the chat; this requires the Chat Trigger response mode **Using Response Nodes**, already set. The CNPJ lookup is billable and needs a v2 API Key with the lookup permissions (or the Data API Key of a v1 account); the system message asks the agent to call it only when the user asks for company data, but an agent can still call it more often than you expect.
+- **Service and tax codes** (`cityServiceCode`, `federalServiceCode`, `nbsCode`, `operationIndicator`, `classificationCode`): ask your accountant. The examples have placeholders and do not suggest values.
+- **External ID**: every example builds it from your data (order number, or contract and month), so running the same sale again returns the invoice that already exists. After a refusal, the corrected invoice needs a new one.
+- **Workflows with the NFE.io Trigger**: n8n must be reachable over public HTTPS, because NFE.io calls the webhook URL when the trigger registers it.
+- **AI agent**: the model is yours, and you pay for its use. The CNPJ lookup is billable and needs a v2 API Key with the lookup permissions (or the Data API Key of a v1 account). An agent can call it more often than you expect.
+- **Emails to customers** are in English. Translate them in the Gmail nodes.
 
-These workflows were imported and checked in n8n 2.43.7. Built-in nodes evolve; if n8n shows a node as outdated, it still works, and you can update it from the node settings.
+## How they were tested
+
+Imported in n8n 2.43.7 and run through every branch, with simulated NFE.io, Google, Telegram and OpenAI services: repeated webhooks and events, missing data, invalid CPF, refusal, delay, missing PDF, email failure, and approval and decline in the n8n chat. No real invoice was issued in these tests.
+
+## Images
+
+### Paid order
+
+![Workflow that issues an NFS-e for a paid order](images/issue-nfse-from-paid-order.png)
+
+### Monthly billing
+
+![Workflow that issues the NFS-e of a monthly billing run](images/issue-nfse-monthly-billing.png)
+
+### Follow-up
+
+![Workflow that follows authorized and refused NFS-e](images/follow-up-issued-and-refused-nfse.png)
+
+### AI agent
+
+![AI agent that finds and issues NFS-e](images/ai-agent-invoice-assistant.png)
+
+## Changing an example
+
+The four examples follow the [template guidelines of n8n](https://docs.n8n.io/contribute/create-templates/submission-guidelines): one yellow overview note with **How it works** and **Setup** (100 to 300 words), white section notes under 50 words, placeholders instead of real values and no pinned data. The unit tests check these rules. When you move or rename nodes, update the image too.
