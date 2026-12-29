@@ -1,6 +1,6 @@
 # Example workflows
 
-Workflows you can import into n8n to use the NFE.io nodes. They need n8n self-hosted with the `n8n-nodes-nfe` package, version 0.3.1 or later (see the [main README](../README.md#installation)).
+Workflows you can import into n8n to use the NFE.io nodes. They need the `n8n-nodes-nfe` package, version 0.3.1 or later, on n8n Cloud or self-hosted n8n (see the [main README](../README.md#installation)).
 
 To import one: download the JSON file, then in n8n open **Workflows > Create workflow**, open the **...** menu and choose **Import from File** (or copy the file content and paste it on the canvas).
 
@@ -24,7 +24,7 @@ Each workflow has its instructions on the canvas, in the yellow note. Credential
 
 ## How they were tested
 
-Imported in n8n 2.43.7 and run through every branch, with simulated NFE.io, Google, Telegram and OpenAI services: repeated webhooks and events, missing data, invalid CPF, refusal, delay, missing PDF, email failure, and approval and decline in the n8n chat. No real invoice was issued in these tests.
+Imported in self-hosted n8n 2.43.7 and run through every branch, with simulated NFE.io, Google, Telegram and OpenAI services: repeated webhooks and events, missing data, invalid CPF, refusal, delay, missing PDF, email failure, and approval and decline in the n8n chat. No real invoice was issued in these tests.
 
 ## Images
 

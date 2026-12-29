@@ -53,6 +53,7 @@ describe.each(Object.entries(examples))('example %s', (file, workflow) => {
 
 	it('says what the community node needs and links to an image that exists', () => {
 		const text = overviews[0].parameters.content ?? '';
+		expect(text).toContain('n8n Cloud');
 		expect(text).toContain('self-hosted');
 		expect(text).toMatch(/n8n-nodes-nfe.*version \d+\.\d+\.\d+/);
 		expect(text).toContain('community-nodes/installation');
