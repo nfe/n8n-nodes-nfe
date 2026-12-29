@@ -105,7 +105,9 @@ Run the same checks locally before tagging a release:
 npm run lint && npm run build && npm test && npm run scan
 ```
 
-`npm run scan` (`scripts/scan.mjs`) loads the scanner's own `analyzePackage` function and runs it on the source files (`package.json`, `nodes/**`, `credentials/**`) and on the extracted `npm pack` tarball, and fails if the package declares runtime `dependencies`. The scanner version is pinned in `tools/scanner/` with its own lockfile, because it depends on TypeScript 6 and would otherwise replace the `tsc` binary used by the build.
+`npm run scan` (`scripts/scan.mjs`) loads the scanner's own `lintDirectory` function and runs it on the source files (`package.json`, `nodes/**`, `credentials/**`) and on the extracted `npm pack` tarball, and fails if the package declares runtime `dependencies`. The scanner version is pinned in `tools/scanner/` with its own lockfile, because it depends on TypeScript 6 and would otherwise replace the `tsc` binary used by the build.
+
+The scanner passes a package that only has warnings, but the n8n review sends it back, so `npm run scan` and `scripts/verify-published.mjs` fail on warnings too. New rules arrive as warnings in new versions of the tools: before you submit the package to n8n, update `@n8n/node-cli` and `tools/scanner` to the latest version and run the checks again. The review also reads the compiled files, which is why `removeComments` is off in `tsconfig.json`.
 
 ## Tests
 
