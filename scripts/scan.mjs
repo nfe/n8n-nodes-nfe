@@ -36,13 +36,21 @@ if (!fs.existsSync(scannerModule)) {
 	console.log('Installing the pinned scanner in tools/scanner ...');
 	run('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], scannerDir);
 }
-const { analyzePackage, SOURCE_FILE_PATTERNS } = await import(pathToFileURL(scannerModule).href);
+const { lintDirectory, SOURCE_FILE_PATTERNS } = await import(pathToFileURL(scannerModule).href);
 
+// The scanner passes a package that only has warnings, but the n8n review does not: treat them
+// as failures.
 function report(label, result) {
-	const status = result.passed ? 'PASS' : 'FAIL';
-	console.log(`${status}  ${label}${result.message ? ` - ${result.message}` : ''}`);
+	const warnings = result.warnings ?? [];
+	const passed = result.passed && warnings.length === 0;
+	console.log(
+		`${passed ? 'PASS' : 'FAIL'}  ${label}${result.message ? ` - ${result.message}` : ''}`,
+	);
 	if (result.details) console.log(result.details);
-	return result.passed;
+	for (const { file, line, column, message, rule } of warnings) {
+		console.log(`  warning  ${file}:${line}:${column}  ${message}  (${rule})`);
+	}
+	return passed;
 }
 
 if (!fs.existsSync(path.join(root, 'dist'))) {
@@ -53,7 +61,7 @@ if (!fs.existsSync(path.join(root, 'dist'))) {
 const work = fs.mkdtempSync(path.join(os.tmpdir(), 'n8n-nodes-nfe-scan-'));
 let passed = true;
 try {
-	passed = report('source', await analyzePackage(root, SOURCE_FILE_PATTERNS)) && passed;
+	passed = report('source', await lintDirectory(root, SOURCE_FILE_PATTERNS)) && passed;
 
 	const packDir = path.join(work, 'pack');
 	const packageDir = path.join(work, 'package');
@@ -76,7 +84,7 @@ try {
 		passed = false;
 	}
 	passed =
-		report(`tarball (${tarball})`, await analyzePackage(packageDir, ['**/*.js', 'package.json'])) &&
+		report(`tarball (${tarball})`, await lintDirectory(packageDir, ['**/*.js', 'package.json'])) &&
 		passed;
 } finally {
 	fs.rmSync(work, { recursive: true, force: true });

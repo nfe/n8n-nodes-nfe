@@ -4,7 +4,7 @@
 	"description": "Pinned copy of the official n8n community package scanner, kept apart from the build toolchain",
 	"license": "MIT",
 	"dependencies": {
-		"@n8n/scan-community-package": "0.42.0"
+		"@n8n/scan-community-package": "1.9.0"
 	},
 	"overrides": {
 		"minimatch@>=7.0.0 <11.0.1": "11.0.1",

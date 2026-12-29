@@ -65,14 +65,15 @@ async function scanTarball(tarball) {
 	try {
 		run('tar', ['-xzf', path.resolve(tarball), '-C', work, '--strip-components=1'], root);
 		const manifest = JSON.parse(fs.readFileSync(path.join(work, 'package.json'), 'utf8'));
-		const sourceResult = await scanner.analyzePackage(root, scanner.SOURCE_FILE_PATTERNS);
-		const distResult = await scanner.analyzePackage(work, ['**/*.js', 'package.json']);
+		const sourceResult = await scanner.lintDirectory(root, scanner.SOURCE_FILE_PATTERNS);
+		const distResult = await scanner.lintDirectory(work, ['**/*.js', 'package.json']);
 		return {
 			packageName: manifest.name,
 			version: manifest.version,
 			passed: sourceResult.passed && distResult.passed,
 			message: [sourceResult, distResult].find((r) => !r.passed)?.message,
 			details: [sourceResult.details, distResult.details].filter(Boolean).join('\n') || undefined,
+			warnings: [...(sourceResult.warnings ?? []), ...(distResult.warnings ?? [])],
 		};
 	} finally {
 		fs.rmSync(work, { recursive: true, force: true });
@@ -103,6 +104,15 @@ if (args[0] === '--tarball') {
 }
 
 const label = `${result.packageName}@${result.version}`;
+const warnings = result.warnings ?? [];
+// The scanner passes a package that only has warnings, but the n8n review sends it back.
+if (warnings.length > 0) {
+	console.log(`\n❌ ${warnings.length} lint warning(s), which the n8n review does not accept:`);
+	for (const { file, line, column, message, rule } of warnings) {
+		console.log(`  ${file}:${line}:${column}  ${message}  (${rule})`);
+	}
+	if (result.passed) process.exit(1);
+}
 if (result.passed) {
 	console.log(`✅ Package ${label} has passed all security checks`);
 	process.exit(0);
