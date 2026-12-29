@@ -123,11 +123,12 @@ Copy the closest one and change it. They are complete, importable and tested.
 
 | File in `assets/` | Pattern |
 |---|---|
-| `issue-nfse-from-paid-order.json` | One sale at a time: issue, wait, check, PDF by email |
-| `issue-nfse-monthly-billing.json` | Many invoices: issue without waiting, separate the items that were not accepted |
-| `send-pdf-when-invoice-issued.json` | React to an authorized invoice |
-| `warn-when-invoice-refused.json` | React to a refusal, once per delivery, with the reason |
+| `issue-nfse-from-paid-order.json` | One sale at a time: webhook, checks, issue and wait, PDF by email, problems to finance |
+| `issue-nfse-monthly-billing.json` | Many invoices: Google Sheets as the queue, issue without waiting, result written by the trigger |
+| `follow-up-issued-and-refused-nfse.json` | React to the answer of the city: PDF to the customer, refusals to the team |
 | `ai-agent-invoice-assistant.json` | AI Agent with NFE.io tools and human approval before issuing |
+
+They keep the values to replace in a **Settings** node. Do the same in new workflows: the user changes one place.
 
 Read [references/recipes.md](references/recipes.md) to choose between waiting and the trigger, to combine these files, to cancel invoices, to use the lookups and to build AI Agent tools.
 

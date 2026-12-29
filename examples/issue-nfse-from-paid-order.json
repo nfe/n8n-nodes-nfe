@@ -1,50 +1,418 @@
 {
-  "name": "NFE.io: issue an NFS-e for a paid order and email the PDF",
+  "name": "Issue a Brazilian service invoice (NFS-e) for a paid order and email the PDF",
   "nodes": [
     {
       "parameters": {
-        "content": "## Issue an NFS-e for a paid order\n\n1. Create an **NFE.io API** credential named `NFE.io account` and a **Gmail** credential.\n2. Edit **Paid Order (sample)**: your NFE.io company ID, the service codes of your company and the customer.\n3. Replace **When clicking 'Execute workflow'** and **Paid Order (sample)** with your shop or payment trigger.\n\nEvery run issues a real invoice. Use a test company first.\n\nThe External ID is `order-<order id>`: running the same order again returns the invoice that already exists.",
-        "height": 340,
-        "width": 420
+        "content": "### How it works\nFor shops and SaaS companies that sell services in Brazil. When your shop reports a paid order, this workflow issues the service invoice (NFS-e) with [NFE.io](https://nfe.io), waits up to 2 minutes for the city, and emails the PDF to the customer. Missing data, a refusal or a delay goes to your finance team by email.\n\nThe order ID becomes the External ID of the invoice, so a repeated webhook does not issue or send it twice.\n\n### Setup\nWorks on **self-hosted n8n** only: it uses the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later. [Install it](https://docs.n8n.io/integrations/community-nodes/installation-and-management) in **Settings > Community Nodes** before the import. Tested with n8n 2.43.7. \n1. Create the **NFE.io API** credential with a `brs_` key that can issue and read NFS-e.\n2. Create the **Header Auth** credential and send the same header from your shop.\n3. Connect **Gmail**.\n4. Fill in **Settings**. Your accountant knows the service and tax reform (IBS/CBS) codes.\n5. Match **Read Order** and the status `paid` to your shop. The amount is in BRL.\n6. Send one order with a test company, then activate.\n\n[Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/issue-nfse-from-paid-order.png).\n\n### Customization\nRemove the **Tax Reform** group in **Issue NFS-e** if your company does not send it. The customer email is in English: translate it in **Email NFS-e to Customer**. If Gmail fails, retry the execution in n8n.",
+        "height": 640,
+        "width": 500
       },
-      "id": "49e3b2fe-b90d-4983-ae84-36a4ff410281",
-      "name": "Sticky Note",
+      "id": "e57175d0-3255-59cc-b44d-df7a8146eb3d",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-100, -420]
+      "position": [
+        -620,
+        -300
+      ]
     },
     {
       "parameters": {
-        "content": "### Not authorized in time\n\nThe city did not answer within the timeout. The item carries `waitTimedOut: true` and the invoice ID. Check it later with **Get** or start a workflow from the **NFE.io Trigger** instead.",
-        "height": 200,
-        "width": 340,
+        "content": "## Read the order\nReceives the order, adds your settings and gives the fields clear names.",
+        "height": 316,
+        "width": 656,
+        "color": 7
+      },
+      "id": "a7cf13f1-351b-5f46-8303-2f6f10f6ffc9",
+      "name": "Read the order",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Check the order\nOther statuses stop here. A paid order with missing data goes to finance.",
+        "height": 316,
+        "width": 436,
+        "color": 7
+      },
+      "id": "ee85b621-e7d9-5c47-89da-4d0719f8c3a6",
+      "name": "Check the order",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Issue and wait for the city\nThe node waits for the authorization. A refusal leaves through the error output.",
+        "height": 436,
+        "width": 511,
+        "color": 7
+      },
+      "id": "32dd2913-871f-555f-a2cd-90d48438ab9e",
+      "name": "Issue and wait for the city",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1245,
+        -270
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Send the PDF\nSends each invoice to the customer only once.",
+        "height": 316,
+        "width": 656,
+        "color": 7
+      },
+      "id": "66b88a10-1fc7-5959-9fa9-f97b14120566",
+      "name": "Send the PDF",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1840,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Report problems\nTells finance what happened and what to do next.",
+        "height": 296,
+        "width": 1116,
+        "color": 7
+      },
+      "id": "93c1ee3f-5611-59a5-9056-7137293f6c73",
+      "name": "Report problems",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1160,
+        290
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Real invoice\nUse a test company first.",
+        "height": 246,
+        "width": 206,
         "color": 3
       },
-      "id": "bbd99384-ec2e-41da-a199-75d6f2846d75",
-      "name": "Sticky Note1",
+      "id": "840b5614-bdd2-5306-9495-59a708433d4c",
+      "name": "Real invoice warning",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [900, 180]
-    },
-    {
-      "parameters": {},
-      "id": "167fcdf3-8d9a-4a54-8efd-ee0e259232c8",
-      "name": "When clicking 'Execute workflow'",
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "position": [0, 0]
+      "position": [
+        1275,
+        -100
+      ]
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "{\n  \"orderId\": \"1001\",\n  \"amount\": 150.00,\n  \"description\": \"Software development services - order 1001\",\n  \"nfe\": {\n    \"companyId\": \"your-nfe-company-id\",\n    \"cityServiceCode\": \"your-city-service-code\",\n    \"federalServiceCode\": \"01.01\",\n    \"nbsCode\": \"1.1502.10.00\",\n    \"operationIndicator\": \"100301\",\n    \"classCode\": \"000001\"\n  },\n  \"customer\": {\n    \"name\": \"Maria Example\",\n    \"taxNumber\": \"123.456.789-09\",\n    \"email\": \"maria@example.com\",\n    \"postalCode\": \"80010-000\",\n    \"street\": \"Rua XV de Novembro\",\n    \"number\": \"100\",\n    \"district\": \"Centro\",\n    \"cityCode\": \"4106902\",\n    \"cityName\": \"Curitiba\",\n    \"state\": \"PR\"\n  }\n}\n",
+        "httpMethod": "POST",
+        "path": "nfse-paid-order",
+        "authentication": "headerAuth",
         "options": {}
       },
-      "id": "ad94bd3c-4cdf-4314-ba51-1f626cf4210f",
-      "name": "Paid Order (sample)",
+      "id": "d605740b-d0da-5034-814a-89a539fc793d",
+      "name": "Receive Paid Order",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "a507d111-132d-58fc-88b3-eb08732b5893",
+      "credentials": {
+        "httpHeaderAuth": {
+          "name": "Shop webhook"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1025df2c-3028-5f69-aad0-b64569074cb6",
+              "name": "companyId",
+              "value": "your-nfe-company-id",
+              "type": "string"
+            },
+            {
+              "id": "adc80643-efc1-5ab4-8f0d-2f95065807e1",
+              "name": "cityServiceCode",
+              "value": "your-city-service-code",
+              "type": "string"
+            },
+            {
+              "id": "b9089d72-68b8-5ffb-b532-56a2ab0aeba1",
+              "name": "federalServiceCode",
+              "value": "your-lc-116-item",
+              "type": "string"
+            },
+            {
+              "id": "18696cd2-4deb-5cd2-9f72-dd62da83dae3",
+              "name": "nbsCode",
+              "value": "your-nbs-code",
+              "type": "string"
+            },
+            {
+              "id": "dadd1b45-1eed-586c-9871-1919aa915d80",
+              "name": "operationIndicator",
+              "value": "your-operation-indicator",
+              "type": "string"
+            },
+            {
+              "id": "7814d8ac-37ee-5553-a871-444d353887db",
+              "name": "classificationCode",
+              "value": "your-classification-code",
+              "type": "string"
+            },
+            {
+              "id": "5b9011c8-204b-5348-a241-0d63fc02d65a",
+              "name": "financeEmail",
+              "value": "finance@example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "0ffd1af7-9c10-5db0-a800-2657f764cfde",
+      "name": "Settings",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "position": [220, 0]
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "65efc5bb-fa35-5526-9780-a61385140d41",
+              "name": "orderId",
+              "value": "={{ $json.body.order_id ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "efe0d2f1-b65e-5198-9b37-81b8cfd83aea",
+              "name": "status",
+              "value": "={{ $json.body.status ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "16f60fe9-c31b-5288-9c58-c43e4df70a02",
+              "name": "amount",
+              "value": "={{ Number($json.body.amount) || 0 }}",
+              "type": "number"
+            },
+            {
+              "id": "f85ade38-308e-5118-a845-e233e6f8332e",
+              "name": "description",
+              "value": "={{ $json.body.description ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "29125481-5180-5e1f-b083-65e80005ed83",
+              "name": "customerName",
+              "value": "={{ $json.body.customer?.name ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "496f5a05-4cf9-5202-8a1b-54b92bae7aec",
+              "name": "customerTaxNumber",
+              "value": "={{ $json.body.customer?.tax_number ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ca993cb9-5b4f-530c-abd3-9682be47b8c7",
+              "name": "customerEmail",
+              "value": "={{ $json.body.customer?.email ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "2c0047bf-f8b1-5e41-8799-8464f6303b1e",
+              "name": "street",
+              "value": "={{ $json.body.customer?.street ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "ca7af585-a9c2-53f9-a2db-0a3e262d7c1c",
+              "name": "number",
+              "value": "={{ $json.body.customer?.number ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "99afb672-f5ae-5377-b949-6f50fc4622bf",
+              "name": "district",
+              "value": "={{ $json.body.customer?.district ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "e9b43435-2504-5dad-9d4f-15756a3af1e1",
+              "name": "postalCode",
+              "value": "={{ $json.body.customer?.postal_code ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "78bdca28-d2fb-50c2-ab0b-1e891d9fd171",
+              "name": "cityCode",
+              "value": "={{ $json.body.customer?.city_code ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "4d3377fe-dc21-56f9-b607-d95c16b3720f",
+              "name": "cityName",
+              "value": "={{ $json.body.customer?.city ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "1bb15edd-9e57-5bf9-8409-9e899493b929",
+              "name": "state",
+              "value": "={{ $json.body.customer?.state ?? '' }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "7d5cdfde-3e52-55d4-a9c5-01c53fbdbe8a",
+      "name": "Read Order",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d544673d-5653-5e13-b40e-7427c7cd0e6c",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "paid",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "501acdb0-741b-5e12-9049-7361ffeaebff",
+      "name": "Order Is Paid?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "cf112629-67a7-53e4-a315-4b4ac5552640",
+              "leftValue": "={{ $json.orderId }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "07ffbbb1-f3d6-5c79-9487-3d8ba2a7f069",
+              "leftValue": "={{ $json.description }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "8261e04e-47a3-514c-b22a-d6b47c8e7833",
+              "leftValue": "={{ $json.customerName }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "751a91f7-c4be-5243-888f-2e696d942078",
+              "leftValue": "={{ $json.customerTaxNumber }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "b99d152c-a29c-524e-ba8d-ec4af2a63796",
+              "leftValue": "={{ $json.customerEmail }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "256f290f-cb21-539a-91c3-693577a607ba",
+              "leftValue": "={{ $json.amount }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "0f497431-d68b-50a5-aa69-20c121db2d61",
+      "name": "Order Has Required Data?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        0
+      ]
     },
     {
       "parameters": {
@@ -53,41 +421,45 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ $json.nfe.companyId }}"
+          "value": "={{ $('Settings').item.json.companyId }}"
         },
-        "cityServiceCode": "={{ $json.nfe.cityServiceCode }}",
+        "cityServiceCode": "={{ $('Settings').item.json.cityServiceCode }}",
         "description": "={{ $json.description }}",
         "servicesAmount": "={{ $json.amount }}",
         "borrowerInput": "fields",
-        "borrowerName": "={{ $json.customer.name }}",
-        "borrowerFederalTaxNumber": "={{ $json.customer.taxNumber }}",
+        "borrowerName": "={{ $json.customerName }}",
+        "borrowerFederalTaxNumber": "={{ $json.customerTaxNumber }}",
         "borrowerDetails": {
-          "email": "={{ $json.customer.email }}",
-          "postalCode": "={{ $json.customer.postalCode }}",
-          "street": "={{ $json.customer.street }}",
-          "number": "={{ $json.customer.number }}",
-          "district": "={{ $json.customer.district }}",
-          "cityCode": "={{ $json.customer.cityCode }}",
-          "cityName": "={{ $json.customer.cityName }}",
-          "state": "={{ $json.customer.state }}"
+          "email": "={{ $json.customerEmail }}",
+          "street": "={{ $json.street }}",
+          "number": "={{ $json.number }}",
+          "district": "={{ $json.district }}",
+          "postalCode": "={{ $json.postalCode }}",
+          "cityCode": "={{ $json.cityCode }}",
+          "cityName": "={{ $json.cityName }}",
+          "state": "={{ $json.state }}"
         },
         "additionalFields": {
           "externalId": "={{ 'order-' + $json.orderId }}",
-          "federalServiceCode": "={{ $json.nfe.federalServiceCode }}",
-          "nbsCode": "={{ $json.nfe.nbsCode }}"
+          "federalServiceCode": "={{ $('Settings').item.json.federalServiceCode }}",
+          "nbsCode": "={{ $('Settings').item.json.nbsCode }}"
         },
         "taxReform": {
-          "operationIndicator": "={{ $json.nfe.operationIndicator }}",
-          "classCode": "={{ $json.nfe.classCode }}"
+          "operationIndicator": "={{ $('Settings').item.json.operationIndicator }}",
+          "classCode": "={{ $('Settings').item.json.classificationCode }}"
         },
         "waitForAuthorization": true,
         "waitTimeout": 120
       },
-      "id": "289ff67a-a2f8-4a70-9520-421fd068516a",
+      "id": "e8811488-182c-5aad-92e6-e2575b576749",
       "name": "Issue NFS-e",
       "type": "n8n-nodes-nfe.nfe",
       "typeVersion": 2,
-      "position": [440, 0],
+      "position": [
+        1330,
+        0
+      ],
+      "onError": "continueErrorOutput",
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
@@ -100,12 +472,12 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict",
+            "typeValidation": "loose",
             "version": 2
           },
           "conditions": [
             {
-              "id": "93b64d63-4c14-48c9-bad4-b935fd363b14",
+              "id": "79313132-581b-5df8-b442-598d64d7f973",
               "leftValue": "={{ $json.flowStatus }}",
               "rightValue": "Issued",
               "operator": {
@@ -116,13 +488,32 @@
           ],
           "combinator": "and"
         },
+        "looseTypeValidation": true,
         "options": {}
       },
-      "id": "d2ffd73b-39fb-4ae4-8346-1bf44e3b189a",
-      "name": "Authorized?",
+      "id": "43c897ca-7239-5544-8b1d-074841432dc1",
+      "name": "NFS-e Is Authorized?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "position": [660, 0]
+      "position": [
+        1600,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.id }}",
+        "options": {}
+      },
+      "id": "6d4b571f-6bef-583b-930e-4bd8ad45fb74",
+      "name": "Skip Invoices Already Sent",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        1900,
+        0
+      ]
     },
     {
       "parameters": {
@@ -131,16 +522,19 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "={{ $('Paid Order (sample)').item.json.nfe.companyId }}"
+          "value": "={{ $('Settings').item.json.companyId }}"
         },
         "invoiceId": "={{ $json.id }}",
         "binaryPropertyName": "data"
       },
-      "id": "08d087ab-245f-4116-b42c-94ef5cd2b0f7",
+      "id": "c0c78b95-eec4-5bf7-baa2-20ee3f15967c",
       "name": "Download PDF",
       "type": "n8n-nodes-nfe.nfe",
       "typeVersion": 2,
-      "position": [900, -100],
+      "position": [
+        2120,
+        0
+      ],
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
@@ -149,10 +543,10 @@
     },
     {
       "parameters": {
-        "sendTo": "={{ $('Paid Order (sample)').item.json.customer.email }}",
+        "sendTo": "={{ $('Read Order').item.json.customerEmail }}",
         "subject": "=Your service invoice (NFS-e) {{ $('Issue NFS-e').item.json.number }}",
         "emailType": "text",
-        "message": "=Hello {{ $('Paid Order (sample)').item.json.customer.name }},\n\nThank you for your order {{ $('Paid Order (sample)').item.json.orderId }}. The service invoice (NFS-e) {{ $('Issue NFS-e').item.json.number }} is attached.",
+        "message": "=Hello {{ $('Read Order').item.json.customerName }},\n\nThank you for your order {{ $('Read Order').item.json.orderId }}. The service invoice (NFS-e) {{ $('Issue NFS-e').item.json.number }} is attached.",
         "options": {
           "appendAttribution": false,
           "attachmentsUi": {
@@ -164,11 +558,146 @@
           }
         }
       },
-      "id": "c13cece6-9924-4a8e-b727-6b1ac8a5ba87",
-      "name": "Email Invoice to Customer",
+      "id": "0c059730-70c9-5527-878a-923aaf3b9ced",
+      "name": "Email NFS-e to Customer",
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
-      "position": [1120, -100],
+      "position": [
+        2340,
+        0
+      ],
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58a2043b-e1bf-56ec-8db6-cc84be96a227",
+              "name": "orderId",
+              "value": "={{ $('Read Order').item.json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "88e21c14-d4c5-5ad9-bb43-932f68eaa84d",
+              "name": "problem",
+              "value": "={{ 'Missing data: ' + Object.entries({ 'order ID': $json.orderId, description: $json.description, amount: $json.amount, 'customer name': $json.customerName, 'CPF or CNPJ': $json.customerTaxNumber, 'customer email': $json.customerEmail }).filter(([, value]) => !value).map(([label]) => label).join(', ') }}",
+              "type": "string"
+            },
+            {
+              "id": "d8eb4141-651e-59f9-99de-3191b97de7fb",
+              "name": "nextStep",
+              "value": "Complete the order in the shop and send it again. No invoice was issued.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "d476ce37-0b6f-5929-be9e-dcfedcbb33ea",
+      "name": "Explain Missing Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1220,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58a2043b-e1bf-56ec-8db6-cc84be96a227",
+              "name": "orderId",
+              "value": "={{ $('Read Order').item.json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "1476f070-e24b-5f80-ace3-6fb9ba45c5f8",
+              "name": "problem",
+              "value": "={{ $json.error }}. {{ $json.message ?? '' }}",
+              "type": "string"
+            },
+            {
+              "id": "6d5347de-8574-5dcd-a47e-ba89c425c334",
+              "name": "nextStep",
+              "value": "Fix the data. If the city refused the invoice, send the order with a new ID, for example 1001-r2: the refused invoice keeps the old one.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "b5e5d1fe-2c9e-5f42-80e1-e707981fab9e",
+      "name": "Explain Refusal",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1570,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "58a2043b-e1bf-56ec-8db6-cc84be96a227",
+              "name": "orderId",
+              "value": "={{ $('Read Order').item.json.orderId }}",
+              "type": "string"
+            },
+            {
+              "id": "8a0f0bf6-6508-5d08-8d72-0d36f1ef2c20",
+              "name": "problem",
+              "value": "=The city has not authorized the invoice yet (status {{ $json.flowStatus }}).",
+              "type": "string"
+            },
+            {
+              "id": "56914658-b7a0-559d-b31d-86d36eb379d9",
+              "name": "nextStep",
+              "value": "=Do not issue it again by hand. Check invoice {{ $json.id }} in NFE.io later, or send the same order again: it returns the same invoice.",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "2f9e9d63-1942-517a-8648-f07ea4d66f69",
+      "name": "Explain Delay",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1840,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Settings').first().json.financeEmail }}",
+        "subject": "=NFS-e of order {{ $json.orderId }} needs attention",
+        "emailType": "text",
+        "message": "=Order: {{ $json.orderId }}\nWhat happened: {{ $json.problem }}\nWhat to do: {{ $json.nextStep }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "43f10e37-9ba7-5c06-94fb-0fc999b3da8e",
+      "name": "Warn Finance Team",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2120,
+        420
+      ],
       "credentials": {
         "gmailOAuth2": {
           "name": "Gmail account"
@@ -177,20 +706,158 @@
     }
   ],
   "connections": {
-    "When clicking 'Execute workflow'": {
-      "main": [[{ "node": "Paid Order (sample)", "type": "main", "index": 0 }]]
+    "Receive Paid Order": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Paid Order (sample)": {
-      "main": [[{ "node": "Issue NFS-e", "type": "main", "index": 0 }]]
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Read Order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Order": {
+      "main": [
+        [
+          {
+            "node": "Order Is Paid?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Is Paid?": {
+      "main": [
+        [
+          {
+            "node": "Order Has Required Data?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Order Has Required Data?": {
+      "main": [
+        [
+          {
+            "node": "Issue NFS-e",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Missing Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Issue NFS-e": {
-      "main": [[{ "node": "Authorized?", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "NFS-e Is Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Refusal",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Authorized?": {
-      "main": [[{ "node": "Download PDF", "type": "main", "index": 0 }], []]
+    "NFS-e Is Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Skip Invoices Already Sent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Explain Delay",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Invoices Already Sent": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Download PDF": {
-      "main": [[{ "node": "Email Invoice to Customer", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Email NFS-e to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Missing Data": {
+      "main": [
+        [
+          {
+            "node": "Warn Finance Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Refusal": {
+      "main": [
+        [
+          {
+            "node": "Warn Finance Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Explain Delay": {
+      "main": [
+        [
+          {
+            "node": "Warn Finance Team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {},

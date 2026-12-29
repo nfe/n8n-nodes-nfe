@@ -208,12 +208,11 @@ Each event becomes one item:
 
 ## Examples
 
-Importable workflows are in [`examples/`](examples/):
+Importable workflows are in [`examples/`](examples/), with the instructions on the canvas:
 
-- Issue an NFS-e with IBS/CBS for a paid order, wait for the authorization, download the PDF and email it.
-- Issue the NFS-e of a monthly billing run, without waiting for each authorization.
-- When an NFS-e is issued, download the PDF and send it to Telegram.
-- When the city refuses an NFS-e, send the reason to Telegram.
+- Issue an NFS-e with IBS/CBS for a paid order, wait for the authorization and email the PDF.
+- Issue the NFS-e of a monthly billing run from Google Sheets, and write the result in each row.
+- Follow every NFS-e of the company: email the PDF of the authorized ones and report the refusals on Telegram.
 - An AI agent that finds invoices, looks up a CNPJ and issues an NFS-e only after a person approves it.
 
 ## Skill for AI assistants

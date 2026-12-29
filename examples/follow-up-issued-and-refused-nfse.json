@@ -1,0 +1,472 @@
+{
+  "name": "Email authorized Brazilian service invoices (NFS-e) to customers and alert the team on Telegram",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "### How it works\nFor companies in Brazil that already issue service invoices (NFS-e) with [NFE.io](https://nfe.io), from any system: an ERP, a billing platform or the NFE.io panel. The city answers seconds or minutes after the issue, and this workflow handles the answer.\n\nAn authorized invoice goes to the customer by email, with the PDF. A refused invoice, or one that could not be delivered, becomes a Telegram message with the reason. A repeated event is ignored.\n\n### Setup\nWorks on **self-hosted n8n** only: it uses the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later. [Install it](https://docs.n8n.io/integrations/community-nodes/installation-and-management) in **Settings > Community Nodes** before the import. Tested with n8n 2.43.7. \n1. Create the **NFE.io API** credential with a `brs_` key that can read NFS-e and manage webhooks.\n2. Connect **Gmail** and **Telegram**.\n3. Put your company ID in **NFE.io Trigger**. Without it, the workflow receives the invoices of every company of the account.\n4. Fill in **Settings**.\n5. Activate the workflow. n8n needs a public HTTPS address. Wait two minutes, then issue an invoice with a test company and your own email.\n\n[Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/follow-up-issued-and-refused-nfse.png).\n\n### Customization\nReplace Telegram with Slack or Microsoft Teams. If NFE.io or your shop already emails the customer, remove the email part. The customer email is in English: translate it if you need to.",
+        "height": 620,
+        "width": 500
+      },
+      "id": "15f05af7-5d93-546b-84fe-39a14d7055c9",
+      "name": "Overview",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -620,
+        -300
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Receive the answer of the city\nNFE.io sends one event per invoice, and can send the same event again.",
+        "height": 316,
+        "width": 876,
+        "color": 7
+      },
+      "id": "14082efc-6d80-52be-be4d-7ad56d2c0247",
+      "name": "Receive the answer of the city",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -60,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Send the PDF to the customer\nA failure in the download or in the email goes to the team.",
+        "height": 316,
+        "width": 656,
+        "color": 7
+      },
+      "id": "933340d4-a0e0-541b-8df1-5c431cd87161",
+      "name": "Send the PDF to the customer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Report the refusal\nReads the reason given by the city.",
+        "height": 296,
+        "width": 436,
+        "color": 7
+      },
+      "id": "4bf111d6-f99e-5bbc-ac08-a0c34f4b16c9",
+      "name": "Report the refusal",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        940,
+        270
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Not delivered\nThe customer has no PDF.",
+        "height": 296,
+        "width": 236,
+        "color": 7
+      },
+      "id": "96d0a7d7-bb2f-5eba-a156-f8b0bc9ab1f7",
+      "name": "Report the delivery",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1740,
+        270
+      ]
+    },
+    {
+      "parameters": {
+        "events": [
+          "service_invoice.issued_successfully",
+          "service_invoice.issued_failed",
+          "service_invoice.issued_error"
+        ],
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "your-nfe-company-id"
+        }
+      },
+      "id": "2a83c9b4-a9d2-5f32-ab92-e2645eef9977",
+      "name": "NFE.io Trigger",
+      "type": "n8n-nodes-nfe.nfeTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "931db1e7-3897-551a-a916-fb963ba78815",
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "600bfc4b-0974-5f50-90fc-6c7eb8a612ab",
+              "name": "companyName",
+              "value": "Your Company",
+              "type": "string"
+            },
+            {
+              "id": "b37a0d60-1dbf-5912-ac27-b64430c6382b",
+              "name": "telegramChatId",
+              "value": "your-telegram-chat-id",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c8bffa04-e005-5400-ba2e-7706b65f35b2",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "removeItemsSeenInPreviousExecutions",
+        "dedupeValue": "={{ $json.deliveryId }}",
+        "options": {}
+      },
+      "id": "d890e3eb-e8d8-5c8c-a82e-2779e87dcf98",
+      "name": "Skip Repeated Deliveries",
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "917c1890-5b65-5838-ac83-fb5c63b85f91",
+              "leftValue": "={{ $json.event }}",
+              "rightValue": "service_invoice.issued_successfully",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "62cecbdb-14aa-5d0f-ab89-d29828682328",
+      "name": "NFS-e Is Authorized?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "6fdd6f1a-bfeb-548e-8e2c-b8d93fe4ccdd",
+              "leftValue": "={{ $json.payload.borrower?.email ?? '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "50801fd2-2e9c-5546-b603-f39c222e2943",
+      "name": "Customer Has Email?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "serviceInvoice",
+        "operation": "downloadPdf",
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.companyId }}"
+        },
+        "invoiceId": "={{ $json.payload.id }}",
+        "binaryPropertyName": "data"
+      },
+      "id": "ef3d1915-9685-5d50-901b-f1f8bada5ed0",
+      "name": "Download PDF",
+      "type": "n8n-nodes-nfe.nfe",
+      "typeVersion": 2,
+      "position": [
+        1220,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('NFE.io Trigger').first().json.payload.borrower.email }}",
+        "subject": "=Service invoice (NFS-e) {{ $('NFE.io Trigger').first().json.payload.number }} from {{ $('Settings').first().json.companyName }}",
+        "emailType": "text",
+        "message": "=Hello {{ $('NFE.io Trigger').first().json.payload.borrower.name }},\n\nThe service invoice (NFS-e) {{ $('NFE.io Trigger').first().json.payload.number }} is attached.\n\n{{ $('Settings').first().json.companyName }}",
+        "options": {
+          "appendAttribution": false,
+          "attachmentsUi": {
+            "attachmentsBinary": [
+              {
+                "property": "data"
+              }
+            ]
+          }
+        }
+      },
+      "id": "816de7ec-962e-55bc-af83-01f2f219a946",
+      "name": "Email NFS-e to Customer",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        1440,
+        0
+      ],
+      "onError": "continueErrorOutput",
+      "credentials": {
+        "gmailOAuth2": {
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+        "text": "=NFS-e {{ $('NFE.io Trigger').first().json.payload.number }} is authorized, but the customer did not receive it.\nCustomer: {{ String($('NFE.io Trigger').first().json.payload.borrower?.name ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\nReason: {{ String($json.error ?? 'the invoice has no customer email').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\nSend the PDF by hand. Invoice ID: {{ $('NFE.io Trigger').first().json.payload.id }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c15fd955-9bf6-5f0c-9974-b11d7b87e1a1",
+      "name": "Report Undelivered Invoice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1810,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "serviceInvoice",
+        "operation": "get",
+        "companyId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "={{ $json.companyId }}"
+        },
+        "invoiceId": "={{ $json.payload.id }}"
+      },
+      "id": "54fcf08f-6259-5279-a1df-47c9b2649d4c",
+      "name": "Get Refusal Reason",
+      "type": "n8n-nodes-nfe.nfe",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        400
+      ],
+      "credentials": {
+        "nfeApi": {
+          "name": "NFE.io account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Settings').first().json.telegramChatId }}",
+        "text": "=The city refused an NFS-e.\nExternal ID: {{ String($json.externalId ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\nCustomer: {{ String($json.borrowerName ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\nAmount: R$ {{ $json.servicesAmount }}\nReason: {{ String($json.flowMessage ?? 'not informed').replaceAll('&', '&amp;').replaceAll('<', '&lt;') }}\n\nFix the data and issue it again with a new External ID.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "bbbb38c0-42b7-5cd8-85c5-7ac3abc1f2ab",
+      "name": "Report Refused Invoice",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1220,
+        400
+      ],
+      "credentials": {
+        "telegramApi": {
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "NFE.io Trigger": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Skip Repeated Deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Repeated Deliveries": {
+      "main": [
+        [
+          {
+            "node": "NFS-e Is Authorized?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "NFS-e Is Authorized?": {
+      "main": [
+        [
+          {
+            "node": "Customer Has Email?",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Refusal Reason",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Customer Has Email?": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report Undelivered Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Email NFS-e to Customer",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Report Undelivered Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email NFS-e to Customer": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Report Undelivered Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Refusal Reason": {
+      "main": [
+        [
+          {
+            "node": "Report Refused Invoice",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

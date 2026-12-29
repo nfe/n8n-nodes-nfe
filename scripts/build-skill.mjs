@@ -193,6 +193,20 @@ export function renderParameters(schema) {
 	return `${[...lines, '', ...body].join('\n').trimEnd()}\n`;
 }
 
+/** Example workflows by file name. */
+export function readExamples() {
+	return Object.fromEntries(
+		fs
+			.readdirSync(EXAMPLES_DIR)
+			.filter((name) => name.endsWith('.json'))
+			.map((name) => [name, JSON.parse(fs.readFileSync(path.join(EXAMPLES_DIR, name), 'utf8'))]),
+	);
+}
+
+export function listExampleImages() {
+	return fs.readdirSync(path.join(EXAMPLES_DIR, 'images'));
+}
+
 /** Every generated file: path inside the skill folder and content. */
 export function skillFiles(schema) {
 	const files = {

@@ -1,30 +1,116 @@
 {
-  "name": "NFE.io: AI agent that looks up invoices and issues with human approval",
+  "name": "Find and issue Brazilian service invoices (NFS-e) by chat with an AI agent and human approval",
   "nodes": [
     {
       "parameters": {
-        "content": "## Invoice assistant\n\nAn AI agent that answers questions about service invoices and companies, and issues an NFS-e only after a person approves it in the chat.\n\n1. Create an **NFE.io API** credential named `NFE.io account`. Add the Data API Key to use the CNPJ lookup.\n2. Connect your own chat model (an OpenAI model is wired here; any chat model works).\n3. In every NFE.io tool, replace `your-nfe-company-id` with your company ID. In **Issue Service Invoice**, also set the city service code.\n4. Open the chat and ask, for example: *Find the invoice of order 1001*.\n\nThe model, its account and its costs are yours. NFE.io does not provide or see the model.",
-        "height": 420,
-        "width": 460
+        "content": "### How it works\nFor finance teams in Brazil that want to ask about service invoices (NFS-e) in a chat. The agent finds an invoice by order number, reads its status, looks up a customer by CNPJ, and issues a new invoice with [NFE.io](https://nfe.io).\n\nThe agent never issues alone: a person approves each invoice in the chat. The company and the service code come from **Settings**, not from the model. The order number becomes the External ID, so asking twice for the same order returns the same invoice.\n\n### Setup\nWorks on **self-hosted n8n** only: it uses the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later. [Install it](https://docs.n8n.io/integrations/community-nodes/installation-and-management) in **Settings > Community Nodes** before the import. Tested with n8n 2.43.7. \n1. Create the **NFE.io API** credential with a `brs_` key that can issue and read NFS-e and look up CNPJ.\n2. Connect **OpenAI**, or replace **Chat Model** with another model that supports tools.\n3. Fill in **Settings**. Your accountant knows the service code.\n4. Open the chat and ask for an order you know. Then issue one invoice with a test company.\n\n[Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/ai-agent-invoice-assistant.png).\n\n### Customization\nFind works for invoices issued with the order number as External ID. NFE.io bills each CNPJ lookup: remove that tool if you do not need it. The agent does not cancel invoices.",
+        "height": 620,
+        "width": 500
       },
-      "id": "1dd0d676-2086-419f-bd9b-1103708324cc",
-      "name": "Sticky Note",
+      "id": "104c7d12-ebf7-5046-ae66-d22dcd1dcf59",
+      "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [-160, -520]
+      "position": [
+        -640,
+        -300
+      ]
     },
     {
       "parameters": {
-        "content": "### Human approval\n\n**Issue Service Invoice** is connected through **Ask for Approval**: the agent cannot issue an invoice until someone approves the call in the chat.\n\n**Look Up Company by CNPJ** is a billable lookup.",
-        "height": 220,
-        "width": 380,
-        "color": 3
+        "content": "## Start the chat\nAdds your company and service code to each message.",
+        "height": 316,
+        "width": 436,
+        "color": 7
       },
-      "id": "c122e824-6d57-4da0-a940-a63ddbaed462",
-      "name": "Sticky Note1",
+      "id": "faf3605c-fa91-523a-8939-2702c944e01e",
+      "name": "Start the chat",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
-      "position": [940, 380]
+      "position": [
+        -60,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Answer\nThe agent chooses the tools and replies in the chat.",
+        "height": 316,
+        "width": 616,
+        "color": 7
+      },
+      "id": "d3e419c9-7d61-5e27-9e59-07b898991216",
+      "name": "Answer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        -150
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Model\nAny chat model\nwith tools works.",
+        "height": 236,
+        "width": 576,
+        "color": 7
+      },
+      "id": "e84446c7-b9e8-5747-b2c0-cc382098769c",
+      "name": "Model and memory",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -110,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Read only\nNFE.io bills each\nCNPJ lookup.",
+        "height": 236,
+        "width": 796,
+        "color": 7
+      },
+      "id": "e0773de9-3cd9-5d91-8555-63cfd01c1dc1",
+      "name": "Tools that only read",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        540,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Issue\nA person approves\neach invoice.",
+        "height": 516,
+        "width": 566,
+        "color": 7
+      },
+      "id": "dbe977c6-3f24-57af-9655-015915633bf1",
+      "name": "Issue with approval",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1400,
+        410
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### Real invoice\nTry a test company.",
+        "height": 186,
+        "width": 306,
+        "color": 3
+      },
+      "id": "753b9a4d-bef4-55dd-8e7e-5dd3516bbcc1",
+      "name": "Real invoice warning",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1540,
+        720
+      ]
     },
     {
       "parameters": {
@@ -32,35 +118,74 @@
           "responseMode": "responseNodes"
         }
       },
-      "id": "575ca1d4-068e-4729-b072-bed606f4c761",
-      "name": "When chat message received",
+      "id": "885df6df-6872-5746-983a-263f3f243f6b",
+      "name": "When Chat Message Received",
       "type": "@n8n/n8n-nodes-langchain.chatTrigger",
       "typeVersion": 1.4,
-      "position": [0, 0],
-      "webhookId": "afde6ba8-7792-4bad-8c7f-bd660b63f8f8"
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "d5b1719c-b861-5965-95d0-f10196d7cc60"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1025df2c-3028-5f69-aad0-b64569074cb6",
+              "name": "companyId",
+              "value": "your-nfe-company-id",
+              "type": "string"
+            },
+            {
+              "id": "adc80643-efc1-5ab4-8f0d-2f95065807e1",
+              "name": "cityServiceCode",
+              "value": "your-city-service-code",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "7271efbc-6824-5b18-9b41-62c662e50f0c",
+      "name": "Settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
     },
     {
       "parameters": {
         "options": {
-          "systemMessage": "You help a finance team with Brazilian service invoices (NFS-e) through NFE.io.\n\nTools:\n- Find Invoice by External ID: find invoices by the ID of the sale in the user's system, for example the order number.\n- Get Service Invoice: read one invoice by its NFE.io ID.\n- Look Up Company by CNPJ: registration data of a Brazilian company. It is a billable lookup: call it only when the user asks for company data, once per CNPJ.\n- Issue Service Invoice: issues a real fiscal document. Use it only when the user asks to issue an invoice and has given the description, the amount, the customer name and the customer CPF or CNPJ. Repeat these values to the user before calling it. A person approves every call.\n\nNever invent invoice IDs, CNPJs or amounts. Answer in the language of the user."
+          "systemMessage": "You help a finance team with Brazilian service invoices (NFS-e) through NFE.io.\n\nTools:\n- Find Invoice by Order: find an invoice by the order number of the user's system.\n- Get Invoice Status: read one invoice by its NFE.io ID.\n- Look Up Company by CNPJ: registration data of a Brazilian company. Each call is billed: use it only when the user asks for company data, once per CNPJ.\n- Issue Invoice: issues a real fiscal document. A person approves every call.\n\nBefore you issue:\n1. You need the order number, the description, the amount in BRL, the customer name and the customer CPF or CNPJ. Ask for what is missing.\n2. Look for the order with Find Invoice by Order. If it already has an invoice, show it and do not issue another one.\n3. Repeat the values to the user.\n\nWhen you report an invoice, give the number and the flowStatus. \"Issued\" means authorized by the city. If waitTimedOut is true, say that the city has not answered yet and do not issue it again. If the city refused it, give the reason and say that a new order number is needed, for example 1001-r2.\n\nNever invent invoice IDs, order numbers, CNPJs or amounts. Answer in the language of the user."
         }
       },
-      "id": "229199fd-7376-4df0-99b5-12bc643e07eb",
+      "id": "cd4ca17e-f97c-5fa9-952d-bcbc318d86ae",
       "name": "Invoice Assistant",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 3.1,
-      "position": [240, 0]
+      "position": [
+        560,
+        0
+      ]
     },
     {
       "parameters": {
         "message": "={{ $json.output }}",
         "options": {}
       },
-      "id": "903e8e67-a24f-41a9-a2f8-0e536dd3d0b3",
-      "name": "Respond to Chat",
+      "id": "c0bd4613-64d0-5378-a02d-309dd2191511",
+      "name": "Reply in Chat",
       "type": "@n8n/n8n-nodes-langchain.chat",
       "typeVersion": 1.3,
-      "position": [640, 0]
+      "position": [
+        960,
+        0
+      ]
     },
     {
       "parameters": {
@@ -71,11 +196,14 @@
         },
         "options": {}
       },
-      "id": "99b8072c-7509-4b73-9e16-5cd9a1fc966e",
+      "id": "3809a89a-5431-5aed-88f9-d24ee2451af4",
       "name": "Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
       "typeVersion": 1.3,
-      "position": [80, 260],
+      "position": [
+        130,
+        480
+      ],
       "credentials": {
         "openAiApi": {
           "name": "OpenAI account"
@@ -84,11 +212,14 @@
     },
     {
       "parameters": {},
-      "id": "ad6c3c71-4b7f-4d0e-9f53-2f0f3a6b8e11",
+      "id": "31c922a3-bca8-5078-8cb2-fb3599e9fd9d",
       "name": "Memory",
       "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
       "typeVersion": 1.3,
-      "position": [220, 260]
+      "position": [
+        310,
+        480
+      ]
     },
     {
       "parameters": {
@@ -97,15 +228,18 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "your-nfe-company-id"
+          "value": "={{ $('Settings').first().json.companyId }}"
         },
-        "externalId": "={{ $fromAI('externalId', 'ID of the sale in the user system, for example the order number', 'string') }}"
+        "externalId": "={{ $fromAI('orderNumber', 'Order number in the system of the user, for example 1001', 'string') }}"
       },
-      "id": "5b1f8e2a-6c3d-4e7f-8a9b-0c1d2e3f4a5b",
-      "name": "Find Invoice by External ID",
+      "id": "755cbd53-7798-5aee-9bd9-3e995812aaf8",
+      "name": "Find Invoice by Order",
       "type": "n8n-nodes-nfe.nfeTool",
       "typeVersion": 2,
-      "position": [360, 260],
+      "position": [
+        780,
+        480
+      ],
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
@@ -119,15 +253,18 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "your-nfe-company-id"
+          "value": "={{ $('Settings').first().json.companyId }}"
         },
-        "invoiceId": "={{ $fromAI('invoiceId', 'NFE.io ID of the service invoice', 'string') }}"
+        "invoiceId": "={{ $fromAI('invoiceId', 'NFE.io ID of the invoice', 'string') }}"
       },
-      "id": "6c2a9f3b-7d4e-4f80-9b1c-1d2e3f4a5b6c",
-      "name": "Get Service Invoice",
+      "id": "8d5469f8-3b80-58fc-b05c-9f19e9a0da29",
+      "name": "Get Invoice Status",
       "type": "n8n-nodes-nfe.nfeTool",
       "typeVersion": 2,
-      "position": [500, 260],
+      "position": [
+        980,
+        480
+      ],
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
@@ -137,21 +274,45 @@
     {
       "parameters": {
         "descriptionType": "manual",
-        "toolDescription": "Get the registration data of a Brazilian company by CNPJ. Billable lookup: call it only when the user asks for company data.",
+        "toolDescription": "Get the registration data of a Brazilian company by CNPJ. Billed per call: use it only when the user asks for company data.",
         "resource": "lookup",
         "operation": "getCompanyByCnpj",
-        "cnpj": "={{ $fromAI('cnpj', 'CNPJ of the company, digits only or formatted', 'string') }}"
+        "cnpj": "={{ $fromAI('cnpj', 'CNPJ of the company, digits only or formatted', 'string') }}",
+        "output": "simplified"
       },
-      "id": "7d3b0a4c-8e5f-4a91-8c2d-2e3f4a5b6c7d",
+      "id": "17784216-8398-53c7-b9b2-b39d56b49161",
       "name": "Look Up Company by CNPJ",
       "type": "n8n-nodes-nfe.nfeTool",
       "typeVersion": 2,
-      "position": [640, 260],
+      "position": [
+        1180,
+        480
+      ],
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
         }
       }
+    },
+    {
+      "parameters": {
+        "message": "=The assistant wants to issue a real service invoice (NFS-e).\n\n- Order: {{ $tool.parameters.orderNumber }}\n- Customer: {{ $tool.parameters.customerName }}\n- CPF or CNPJ: {{ $tool.parameters.customerTaxNumber }}\n- Email: {{ $tool.parameters.customerEmail || 'not informed' }}\n- Service: {{ $tool.parameters.description }}\n- Amount: R$ {{ $tool.parameters.amount }}\n\nApprove only if every value is right.",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Approve",
+            "disapproveLabel": "Decline"
+          }
+        }
+      },
+      "id": "20916cf7-e5e6-5e0c-ab73-c3f9efe0ef7b",
+      "name": "Ask for Approval",
+      "type": "@n8n/n8n-nodes-langchain.chatHitlTool",
+      "typeVersion": 1.3,
+      "position": [
+        1650,
+        480
+      ]
     },
     {
       "parameters": {
@@ -160,72 +321,148 @@
         "companyId": {
           "__rl": true,
           "mode": "id",
-          "value": "your-nfe-company-id"
+          "value": "={{ $('Settings').first().json.companyId }}"
         },
-        "cityServiceCode": "your-city-service-code",
+        "cityServiceCode": "={{ $('Settings').first().json.cityServiceCode }}",
         "description": "={{ $fromAI('description', 'Description of the services, printed on the invoice', 'string') }}",
-        "servicesAmount": "={{ $fromAI('servicesAmount', 'Total amount of the services in BRL', 'number') }}",
+        "servicesAmount": "={{ $fromAI('amount', 'Total amount of the services in BRL', 'number') }}",
         "borrowerInput": "fields",
-        "borrowerName": "={{ $fromAI('borrowerName', 'Legal name of the customer company or full name of the person', 'string') }}",
-        "borrowerFederalTaxNumber": "={{ $fromAI('borrowerFederalTaxNumber', 'CPF or CNPJ of the customer', 'string') }}",
+        "borrowerName": "={{ $fromAI('customerName', 'Legal name of the company or full name of the person', 'string') }}",
+        "borrowerFederalTaxNumber": "={{ $fromAI('customerTaxNumber', 'CPF or CNPJ of the customer', 'string') }}",
         "borrowerDetails": {
-          "email": "={{ $fromAI('borrowerEmail', 'Email address of the customer, empty if unknown', 'string') }}"
+          "email": "={{ $fromAI('customerEmail', 'Email of the customer, empty if unknown', 'string') }}"
         },
         "additionalFields": {
-          "externalId": "={{ $fromAI('externalId', 'Unique ID of the sale in the user system, for example the order number', 'string') }}"
+          "externalId": "={{ $fromAI('orderNumber', 'Order number in the system of the user, for example 1001', 'string') }}"
         },
         "waitForAuthorization": true,
         "waitTimeout": 60
       },
-      "id": "8e4c1b5d-9f60-4ba2-9d3e-3f4a5b6c7d8e",
-      "name": "Issue Service Invoice",
+      "id": "91e15fd3-42af-5c9b-973b-943fb5ba748e",
+      "name": "Issue Invoice",
       "type": "n8n-nodes-nfe.nfeTool",
       "typeVersion": 2,
-      "position": [800, 460],
+      "position": [
+        1730,
+        760
+      ],
       "credentials": {
         "nfeApi": {
           "name": "NFE.io account"
         }
       }
-    },
-    {
-      "parameters": {
-        "message": "=The agent wants to issue a service invoice (NFS-e):\n\n{{ $tool.parameters }}\n\nApprove only if the values are right."
-      },
-      "id": "9f5d2c6e-a071-4cb3-8e4f-4a5b6c7d8e9f",
-      "name": "Ask for Approval",
-      "type": "@n8n/n8n-nodes-langchain.chatHitlTool",
-      "typeVersion": 1.3,
-      "position": [800, 260]
     }
   ],
   "connections": {
-    "When chat message received": {
-      "main": [[{ "node": "Invoice Assistant", "type": "main", "index": 0 }]]
+    "When Chat Message Received": {
+      "main": [
+        [
+          {
+            "node": "Settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Settings": {
+      "main": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Invoice Assistant": {
-      "main": [[{ "node": "Respond to Chat", "type": "main", "index": 0 }]]
+      "main": [
+        [
+          {
+            "node": "Reply in Chat",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Chat Model": {
-      "ai_languageModel": [[{ "node": "Invoice Assistant", "type": "ai_languageModel", "index": 0 }]]
+      "ai_languageModel": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Memory": {
-      "ai_memory": [[{ "node": "Invoice Assistant", "type": "ai_memory", "index": 0 }]]
+      "ai_memory": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Find Invoice by External ID": {
-      "ai_tool": [[{ "node": "Invoice Assistant", "type": "ai_tool", "index": 0 }]]
+    "Find Invoice by Order": {
+      "ai_tool": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     },
-    "Get Service Invoice": {
-      "ai_tool": [[{ "node": "Invoice Assistant", "type": "ai_tool", "index": 0 }]]
+    "Get Invoice Status": {
+      "ai_tool": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Look Up Company by CNPJ": {
-      "ai_tool": [[{ "node": "Invoice Assistant", "type": "ai_tool", "index": 0 }]]
-    },
-    "Issue Service Invoice": {
-      "ai_tool": [[{ "node": "Ask for Approval", "type": "ai_tool", "index": 0 }]]
+      "ai_tool": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     },
     "Ask for Approval": {
-      "ai_tool": [[{ "node": "Invoice Assistant", "type": "ai_tool", "index": 0 }]]
+      "ai_tool": [
+        [
+          {
+            "node": "Invoice Assistant",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue Invoice": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ask for Approval",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {},
