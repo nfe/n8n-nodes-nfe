@@ -201,6 +201,7 @@ export function executeContext(options: ContextOptions): IExecuteFunctions {
 
 export function loadOptionsContext(api: FakeApi, params: IDataObject = {}): ILoadOptionsFunctions {
 	const context = {
+		logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 		getNode: () => TEST_NODE,
 		getNodeParameter: (name: string, fallback?: unknown) => readParameter(params, name, fallback),
 		getCurrentNodeParameter: (name: string) => readParameter(params, name, undefined),

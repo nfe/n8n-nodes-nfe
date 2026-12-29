@@ -1,5 +1,5 @@
 {
-	"node": "n8n-nodes-nfe",
+	"node": "n8n-nodes-nfe.nfe",
 	"nodeVersion": "2.0",
 	"codexVersion": "1.0",
 	"categories": ["Finance & Accounting"],

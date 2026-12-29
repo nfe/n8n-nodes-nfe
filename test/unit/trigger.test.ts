@@ -56,7 +56,9 @@ function stored(webhookId: string, uri = URI, secret = TEST_SECRET): IDataObject
 describe('event list', () => {
 	it('loads the API list with All Events first and without discarded ids', async () => {
 		const api = new FakeApi().on('GET', EVENT_TYPES_URL, { body: eventTypesFixture });
-		const options = await trigger.methods.loadOptions.getEvents.call(loadOptionsContext(api));
+		const context = loadOptionsContext(api);
+		const options = await trigger.methods.loadOptions.getEvents.call(context);
+		expect(context.logger.warn).not.toHaveBeenCalled();
 		expect(options[0]).toMatchObject({ name: 'All Events', value: ALL_EVENTS });
 		const values = options.map((option) => option.value);
 		expect(values).toHaveLength(46);
@@ -71,15 +73,18 @@ describe('event list', () => {
 	});
 
 	it('falls back to the shipped list when the API cannot be reached or answers empty', async () => {
-		for (const response of [
-			{ networkError: { code: 'ENOTFOUND' } },
-			{ statusCode: 500 },
-			{ body: { eventTypes: [] } },
-		]) {
+		for (const [response, reason] of [
+			[{ networkError: { code: 'ENOTFOUND' } }, 'Could not connect to NFE.io'],
+			[{ statusCode: 500 }, 'NFE.io is temporarily unavailable'],
+			[{ body: { eventTypes: [] } }, 'the answer has no event types'],
+		] as const) {
 			const api = new FakeApi().on('GET', EVENT_TYPES_URL, response);
-			const options = await trigger.methods.loadOptions.getEvents.call(loadOptionsContext(api));
+			const context = loadOptionsContext(api);
+			const options = await trigger.methods.loadOptions.getEvents.call(context);
 			expect(options).toHaveLength(FALLBACK_EVENT_TYPES.length + 1);
 			expect(api.calls).toHaveLength(1);
+			expect(context.logger.warn).toHaveBeenCalledOnce();
+			expect(context.logger.warn).toHaveBeenCalledWith(expect.stringContaining(`(${reason})`));
 		}
 	});
 

@@ -79,13 +79,13 @@ describe('node description', () => {
 		expect(field?.description).toMatch(/only covers retries inside the same execution/);
 	});
 
-	it('has codex files that follow the n8n convention (package name, node version)', () => {
+	it('has codex files that follow the n8n convention (package and node name, node version)', () => {
 		const codex = [
-			[nfeCodex, description.version],
-			[triggerCodex, new NfeTrigger().description.version],
+			[nfeCodex, description],
+			[triggerCodex, new NfeTrigger().description],
 		] as const;
-		for (const [file, version] of codex) {
-			expect(file.node).toBe(packageJson.name);
+		for (const [file, { name, version }] of codex) {
+			expect(file.node).toBe(`${packageJson.name}.${name}`);
 			expect(Number(file.nodeVersion)).toBe(Math.max(...[version].flat()));
 			expect(file.categories).toEqual(['Finance & Accounting']);
 		}

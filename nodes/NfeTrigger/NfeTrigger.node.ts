@@ -233,15 +233,21 @@ export class NfeTrigger implements INodeType {
 		loadOptions: {
 			/** Event types of the API, or the list shipped with the package when it cannot be reached. */
 			async getEvents(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+				let reason = 'the answer has no event types';
 				try {
 					const response = await publicGet(this, EVENT_TYPES_URL, { retries: 0 });
 					const types =
 						((response.body as IDataObject)?.eventTypes as IDataObject[] | undefined) ?? [];
 					const options = toEventOptions(types);
 					if (options.length > 1) return options;
-				} catch {
-					// Offline or API change: use the list shipped with the package.
+				} catch (error) {
+					reason = (error as Error).message;
 				}
+				// Falling back is intended: the trigger can still be configured when NFE.io cannot be
+				// reached. The list shipped with the package may lack event types added later.
+				this.logger.warn(
+					`NFE.io Trigger: could not load the event types (${reason}). Using the list shipped with the package.`,
+				);
 				return toEventOptions(FALLBACK_EVENT_TYPES);
 			},
 		},
