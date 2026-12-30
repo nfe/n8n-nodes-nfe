@@ -1,5 +1,6 @@
 # n8n-nodes-nfe
 
+[![n8n verified community node](https://img.shields.io/badge/n8n-verified%20community%20node-EA4B71?logo=n8n&logoColor=white)](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes)
 [![npm version](https://img.shields.io/npm/v/n8n-nodes-nfe?logo=npm&label=npm)](https://www.npmjs.com/package/n8n-nodes-nfe)
 [![npm downloads per month](https://img.shields.io/npm/dm/n8n-nodes-nfe)](https://www.npmjs.com/package/n8n-nodes-nfe)
 [![CI](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/nfe/n8n-nodes-nfe/actions/workflows/ci.yml?query=branch%3Amain)
@@ -12,7 +13,7 @@
 | **NFE.io** | Service invoices (issue, get, list, cancel, download PDF and XML, send by email), companies of your account, CNPJ, state registration, postal code and IBGE city code lookups. Can also be used as a tool by the n8n AI Agent. |
 | **NFE.io Trigger** | Starts a workflow when NFE.io sends a webhook event, for example "service invoice issued". |
 
-This is a community package maintained by NFE.io. It is not maintained by n8n GmbH.
+This is a community node [verified by n8n](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes), so it can be installed on n8n Cloud and on self-hosted n8n. NFE.io builds and maintains it, not n8n GmbH.
 
 - [Installation](#installation)
 - [Credentials](#credentials)
@@ -26,19 +27,32 @@ This is a community package maintained by NFE.io. It is not maintained by n8n Gm
 ## Requirements
 
 - An NFE.io account ([create one](https://nfe.io/docs/documentacao/nossa-plataforma/criar-conta/)) with at least one company. Issuing invoices also needs the company's digital certificate ([upload](https://nfe.io/docs/documentacao/nossa-plataforma/upload-do-certificado-digital/)).
-- n8n with community nodes enabled. The package is tested with n8n 2.43.
+- n8n Cloud, or self-hosted n8n with community nodes enabled. The package is tested with self-hosted n8n 2.43.
 - For the trigger: an n8n instance reachable from the internet over HTTPS.
 
 ## Installation
 
-### From the n8n editor
+### From the nodes panel (n8n Cloud and self-hosted)
+
+Only the owner and the admins of the n8n instance can install nodes. After that, every member can use them.
+
+1. In a workflow, open the nodes panel (**+**) and search for `NFE.io`.
+2. Under **More from the community**, select **NFE.io**, then **Install**.
+
+The **NFE.io** and **NFE.io Trigger** nodes are then ready to use. See the n8n guide: [Install verified community nodes](https://docs.n8n.io/integrations/community-nodes/installation-and-management/install-verified-community-nodes).
+
+If the search does not find NFE.io, verified community nodes may be turned off. On n8n Cloud, turn on **Verified community nodes** in the instance settings of the Cloud console. On self-hosted n8n, check that `N8N_COMMUNITY_PACKAGES_ENABLED` and `N8N_VERIFIED_PACKAGES_ENABLED` are not `false`.
+
+### From npm, in the editor (self-hosted only)
+
+Use this to install a version that is not in the nodes panel:
 
 1. Go to **Settings > Community Nodes** and select **Install**.
 2. Enter `n8n-nodes-nfe`, accept the risk notice and select **Install**.
 
-The **NFE.io** and **NFE.io Trigger** nodes then show up in the nodes panel. See the n8n guide: [Install community nodes from the GUI](https://docs.n8n.io/integrations/community-nodes/installation-and-management/gui-installation/).
+The instance must accept unverified packages: `N8N_UNVERIFIED_PACKAGES_ENABLED=true`. This is the default up to n8n 2.50. The n8n documentation already lists `false` as the default, so newer versions may need the variable. See [Install community nodes from the GUI](https://docs.n8n.io/integrations/community-nodes/installation-and-management/gui-installation/).
 
-### Self-hosted, manual installation
+### From npm, in the terminal (self-hosted only)
 
 Use this for queue mode or when the editor installation is turned off:
 

@@ -10,7 +10,12 @@
 
 ## Install the package
 
-In n8n: **Settings > Community Nodes > Install**, package name `n8n-nodes-nfe`. It needs an n8n that accepts unverified community nodes: self-hosted, with community nodes on. If the imported workflow shows an unknown node, the package is not installed.
+The package is a community node verified by n8n. The owner or an admin of the n8n instance installs it:
+
+- **n8n Cloud or self-hosted:** in a workflow, open the nodes panel (**+**), search for `NFE.io` and select it under **More from the community**, then **Install**.
+- **Self-hosted only, from npm:** **Settings > Community Nodes > Install**, package name `n8n-nodes-nfe`. The instance must accept unverified packages (`N8N_UNVERIFIED_PACKAGES_ENABLED=true`, the default up to n8n 2.50).
+
+If the imported workflow shows an unknown node, the package is not installed.
 
 ## Create the credential
 
