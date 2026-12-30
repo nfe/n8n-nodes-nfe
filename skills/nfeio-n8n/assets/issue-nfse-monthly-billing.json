@@ -3,23 +3,23 @@
   "nodes": [
     {
       "parameters": {
-        "content": "### How it works\nFor companies in Brazil that bill the same customers every month. On day 1, this workflow reads the bills of the month in Google Sheets and issues one service invoice (NFS-e) per row with [NFE.io](https://nfe.io). When the city answers, the same workflow writes the invoice number or the refusal reason in the row and emails refusals to finance.\n\nOnly rows with an empty status are issued. The External ID uses the contract and the month, so a second run does not issue an invoice twice.\n\n### Setup\nWorks on **self-hosted n8n** only: it uses the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later. [Install it](https://docs.n8n.io/integrations/community-nodes/installation-and-management) in **Settings > Community Nodes** before the import. Tested with n8n 2.43.7. \n1. Create a sheet with these columns: `contract_id`, `billing_month`, `customer_name`, `customer_tax_number`, `customer_email`, `description`, `amount`, `revision`, `status`, `external_id`, `invoice_id`, `invoice_number`, `message`.\n2. Format `billing_month` as plain text (`2026-12`) and `amount` as a number.\n3. Create the **NFE.io API** credential with a `brs_` key that can issue and read NFS-e and manage webhooks.\n4. Connect **Google Sheets** and **Gmail**.\n5. Fill in **Settings** and the company in **NFE.io Trigger**.\n6. Try one row with a test company, then activate. n8n needs a public HTTPS address.\n\n[Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/issue-nfse-monthly-billing.png).\n\n### Customization\nA row that stays in `sending` for a day needs a check in NFE.io.",
-        "height": 670,
-        "width": 520
+        "content": "## Issue monthly service invoices (NFS-e) from Google Sheets\n\nFor companies in Brazil that bill the same customers every month.\n\n### How it works\n1. On day 1 of each month, reads the bills in Google Sheets and keeps the rows of the month with an empty status.\n2. Checks the required data and marks the rows that need a fix.\n3. Issues one service invoice (NFS-e) per row with [NFE.io](https://nfe.io). The contract and the month form the External ID, so a second run does not issue it twice.\n4. When the city answers, an NFE.io event starts this same workflow.\n5. Writes the invoice number or the refusal reason in the row and emails refusals to finance.\n\n### Setup\n- [ ] Use **self-hosted n8n** and [install](https://docs.n8n.io/integrations/community-nodes/installation-and-management) the community node [n8n-nodes-nfe](https://www.npmjs.com/package/n8n-nodes-nfe), version 0.3.1 or later, before the import. Tested with n8n 2.43.7.\n- [ ] Create a sheet with these columns: `contract_id`, `billing_month`, `customer_name`, `customer_tax_number`, `customer_email`, `description`, `amount`, `revision`, `status`, `external_id`, `invoice_id`, `invoice_number`, `message`.\n- [ ] Format `billing_month` as plain text (`2026-12`) and `amount` as a number.\n- [ ] Create the **NFE.io API** credential with a `brs_` key that can issue and read NFS-e and manage webhooks.\n- [ ] Connect **Google Sheets** and **Gmail**.\n- [ ] Fill in **Settings** and the company in **NFE.io Trigger**.\n- [ ] Try one row with a test company, then activate. n8n needs a public HTTPS address.\n\n### Customization\n- **Billing day**: change the schedule in **Every Month**.\n- **Alerts**: replace **Warn Finance Team** with Slack or Telegram.\n\nIf a row stays in `sending` for a day, check the invoice in NFE.io. [Image of this workflow](https://github.com/nfe/n8n-nodes-nfe/blob/main/examples/images/issue-nfse-monthly-billing.png).",
+        "height": 780,
+        "width": 540
       },
       "id": "90c9c376-1fcc-59e8-a5f6-8c57da2165dc",
       "name": "Overview",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -640,
-        -330
+        -660,
+        -610
       ]
     },
     {
       "parameters": {
-        "content": "## Start and choose the path\nThe schedule issues the bills. An NFE.io event brings the answer of the city.",
-        "height": 506,
+        "content": "## 1. Start and choose the path\nThe schedule issues the bills. An NFE.io event brings the answer of the city.",
+        "height": 526,
         "width": 676,
         "color": 7
       },
@@ -29,13 +29,13 @@
       "typeVersion": 1,
       "position": [
         -60,
-        -230
+        -470
       ]
     },
     {
       "parameters": {
-        "content": "## Choose the bills\nKeeps the rows of the month with an empty status and checks the required data.",
-        "height": 396,
+        "content": "## 2. Choose the bills\nKeeps the rows of the month with an empty status and checks the required data.",
+        "height": 406,
         "width": 876,
         "color": 7
       },
@@ -50,8 +50,8 @@
     },
     {
       "parameters": {
-        "content": "## Issue without waiting\nMarks the row before issuing, so the answer of the city always finds it.",
-        "height": 396,
+        "content": "## 3. Issue without waiting\nMarks the row before issuing, so the answer of the city always finds it.",
+        "height": 406,
         "width": 726,
         "color": 7
       },
@@ -66,34 +66,66 @@
     },
     {
       "parameters": {
-        "content": "## Rows to fix\nWrites in the row what is missing or why NFE.io did not accept it.",
-        "height": 306,
-        "width": 806,
+        "content": "## 4. Mark the rows to fix\nWrites in the row what is missing or why NFE.io did not accept it.",
+        "height": 326,
+        "width": 726,
         "color": 7
       },
       "id": "5d90af33-b77d-5512-b354-3777ae69ed54",
-      "name": "Rows to fix",
+      "name": "Mark the rows to fix",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1620,
-        340
+        1720,
+        270
       ]
     },
     {
       "parameters": {
-        "content": "## Save the answer of the city\nWrites the number or the reason in the row.\nFinance gets an email for each refusal.",
-        "height": 306,
-        "width": 1356,
+        "content": "## 5. Receive the answer\nIgnores repeated events and invoices from other systems.",
+        "height": 326,
+        "width": 436,
         "color": 7
       },
-      "id": "5c4f552a-f280-5c86-9418-40d121147301",
-      "name": "Save the answer of the city",
+      "id": "e7a6a84f-d0a8-5bbd-adcb-b11d33944409",
+      "name": "Receive the answer",
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
         720,
-        760
+        -610
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 6. Save the result\nWrites the invoice number or the refusal reason in the row.",
+        "height": 326,
+        "width": 436,
+        "color": 7
+      },
+      "id": "5c4f552a-f280-5c86-9418-40d121147301",
+      "name": "Save the result",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        2540,
+        -380
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 7. Warn about refusals\nFinance gets one email for each refused invoice.",
+        "height": 326,
+        "width": 436,
+        "color": 7
+      },
+      "id": "bbca651b-47bd-5a3b-adbf-8f30c5a6947e",
+      "name": "Warn about refusals",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        3080,
+        -380
       ]
     },
     {
@@ -130,7 +162,7 @@
       "typeVersion": 1.2,
       "position": [
         0,
-        -90
+        -320
       ]
     },
     {
@@ -152,7 +184,7 @@
       "typeVersion": 1,
       "position": [
         0,
-        110
+        -120
       ],
       "webhookId": "929845b7-e8ed-5c5d-8f99-b0037afbd71f",
       "credentials": {
@@ -212,7 +244,7 @@
       "typeVersion": 3.4,
       "position": [
         240,
-        0
+        -220
       ]
     },
     {
@@ -247,7 +279,7 @@
       "typeVersion": 2.2,
       "position": [
         460,
-        0
+        -220
       ]
     },
     {
@@ -650,8 +682,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1680,
-        480
+        1780,
+        420
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -724,8 +756,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        2270,
-        480
+        2290,
+        420
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -745,7 +777,7 @@
       "typeVersion": 2,
       "position": [
         780,
-        900
+        -460
       ]
     },
     {
@@ -779,7 +811,7 @@
       "typeVersion": 2.2,
       "position": [
         1000,
-        900
+        -460
       ]
     },
     {
@@ -798,8 +830,8 @@
       "type": "n8n-nodes-nfe.nfe",
       "typeVersion": 2,
       "position": [
-        1240,
-        900
+        2600,
+        -230
       ],
       "credentials": {
         "nfeApi": {
@@ -894,8 +926,8 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.5,
       "position": [
-        1460,
-        900
+        2820,
+        -230
       ],
       "retryOnFail": true,
       "maxTries": 5,
@@ -936,8 +968,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1680,
-        900
+        3140,
+        -230
       ]
     },
     {
@@ -955,8 +987,8 @@
       "type": "n8n-nodes-base.gmail",
       "typeVersion": 2.1,
       "position": [
-        1920,
-        900
+        3360,
+        -230
       ],
       "credentials": {
         "gmailOAuth2": {
