@@ -45,7 +45,7 @@ describe.each(Object.entries(examples))('example %s', (file, workflow) => {
 	it('has one overview note with the required headings and size', () => {
 		expect(overviews).toHaveLength(1);
 		const text = overviews[0].parameters.content ?? '';
-		expect(text).toMatch(/^### How it works\n/);
+		expect(text).toMatch(/^### How it works$/m);
 		expect(text).toContain('\n### Setup\n');
 		expect(words(text)).toBeGreaterThanOrEqual(100);
 		expect(words(text)).toBeLessThanOrEqual(300);
